@@ -1,10 +1,10 @@
 <?php
 
 return [
-    'host' => 'O_TEU_HOST_AIVEN',
+    'host' => 'jornalonline-db-igorjbrito2005-9e64.d.aivencloud.com',
     'port' => 25826,
-    'database' => 'jornalonline',
+    'database' => 'defaultdb',
     'username' => 'avnadmin',
-    'password' => 'A_TUA_PASSWORD_AIVEN',
+    'password' => 'AVNS_59H9LdieLise1PJtz9K',
     'ssl_ca' => __DIR__ . '/../certificates/ca.pem'
 ];
