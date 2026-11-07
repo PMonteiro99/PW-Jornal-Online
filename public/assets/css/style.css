@@ -690,3 +690,78 @@ a.pagination__item:hover {
     color: var(--cor-texto-suave);
     opacity: 0.6;
 }
+
+/* =========================================================
+   6. PÁGINA DA NOTÍCIA — leitura
+   ========================================================= */
+
+.article {
+    max-width: 760px;
+    margin-inline: auto;
+}
+
+/* ---------- Caminho de navegação ---------- */
+.breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: var(--espaco-sm);
+    font-size: 0.85rem;
+    color: var(--cor-texto-suave);
+}
+
+/* ---------- Cabeçalho da notícia ---------- */
+.article__title {
+    font-size: 1.9rem;
+}
+
+.article__lead {
+    font-family: var(--fonte-titulos);
+    font-size: 1.2rem;
+    color: var(--cor-texto-suave);
+}
+
+.article__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    padding-block: var(--espaco-xs);
+    font-size: 0.85rem;
+    color: var(--cor-texto-suave);
+    border-block: 1px solid var(--cor-borda);
+}
+
+/* ---------- Imagem ---------- */
+.article__figure {
+    margin: var(--espaco-md) 0;
+}
+
+.article__img {
+    width: 100%;
+    border-radius: var(--raio);
+}
+
+/* ---------- Texto ---------- */
+.article__content {
+    margin-top: var(--espaco-md);
+    font-family: var(--fonte-titulos);
+    font-size: 1.1rem;
+    line-height: 1.8;
+}
+
+.article__back {
+    margin-top: var(--espaco-md);
+    padding-top: var(--espaco-sm);
+    font-weight: 600;
+    border-top: 1px solid var(--cor-borda);
+}
+
+@media (min-width: 768px) {
+    .article__title {
+        font-size: 2.6rem;
+    }
+
+    .article__content {
+        font-size: 1.2rem;
+    }
+}
