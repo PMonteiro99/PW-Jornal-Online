@@ -418,3 +418,138 @@ img {
         padding-inline: 0.7rem;
     }
 }
+
+/* =========================================================
+   3. NOTÍCIAS — etiquetas, imagens, grelha e cartões
+   ========================================================= */
+
+/* ---------- Etiqueta de categoria ---------- */
+.tag {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--cor-destaque);
+    border-radius: 3px;
+}
+
+.tag:hover {
+    color: #fff;
+    background: var(--cor-primaria);
+}
+
+/* ---------- Imagem / bloco decorativo ---------- */
+.img-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    font-family: var(--fonte-titulos);
+    font-size: 1.1rem;
+    color: rgba(255, 255, 255, 0.85);
+    background: linear-gradient(135deg, var(--cor-primaria-clara), var(--cor-primaria-escura));
+}
+
+/* ---------- Grelha de notícias ---------- */
+.news-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--espaco-md);
+}
+
+@media (min-width: 600px) {
+    .news-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 992px) {
+    .news-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* ---------- Cartão ---------- */
+.news-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.news-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(15, 42, 68, 0.14);
+}
+
+.news-card__media {
+    display: block;
+    overflow: hidden;
+}
+
+.news-card__img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.news-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--espaco-sm);
+}
+
+.news-card__title {
+    font-size: 1.15rem;
+}
+
+.news-card__title a {
+    color: var(--cor-primaria-escura);
+}
+
+.news-card__title a:hover {
+    color: var(--cor-destaque);
+}
+
+.news-card__summary {
+    flex: 1;
+    font-size: 0.95rem;
+    color: var(--cor-texto-suave);
+}
+
+.news-card__meta {
+    font-size: 0.8rem;
+    color: var(--cor-texto-suave);
+}
+
+/* ---------- Secções ---------- */
+.home-section {
+    margin-top: var(--espaco-lg);
+}
+
+.section-title {
+    margin-bottom: var(--espaco-md);
+    padding-bottom: 0.4rem;
+    font-size: 1.5rem;
+    border-bottom: 3px solid var(--cor-destaque);
+}
+
+/* ---------- Sem resultados ---------- */
+.empty-state {
+    padding: var(--espaco-lg) var(--espaco-sm);
+    text-align: center;
+    background: var(--cor-superficie);
+    border: 1px dashed var(--cor-borda);
+    border-radius: var(--raio);
+}
