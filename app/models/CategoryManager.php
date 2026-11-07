@@ -1,12 +1,17 @@
+
 <?php
 
 require_once __DIR__ . '/Category.php';
+require_once __DIR__ . '/../../config/database.php';
 
 class CategoryManager
 {
-    private array $categories = [];
+    private mysqli $connection;
 
-    private int $nextId = 1;
+    public function __construct()
+    {
+        $this->connection = Database::connect();
+    }
 
     // CREATE - Criar uma categoria
     public function createCategory(
@@ -14,29 +19,55 @@ class CategoryManager
         string $description
     ): Category {
 
-        $category = new Category(
-            $this->nextId,
-            $name,
-            $description
-        );
+        $sql = "INSERT INTO categories (name, description)
+                VALUES (?, ?)";
 
-        $this->categories[$this->nextId] = $category;
+        $stmt = $this->connection->prepare($sql);
+        $stmt->bind_param("ss", $name, $description);
+        $stmt->execute();
 
-        $this->nextId++;
+        $id = $this->connection->insert_id;
 
-        return $category;
+        $stmt->close();
+
+        return new Category($id, $name, $description);
     }
 
     // READ - Consultar todas as categorias
     public function getAllCategories(): array
     {
-        return array_values($this->categories);
+        $sql = "SELECT * FROM categories ORDER BY id ASC";
+
+        $result = $this->connection->query($sql);
+
+        $categories = [];
+
+        while ($row = $result->fetch_assoc()) {
+            $categories[] = $this->createCategoryFromRow($row);
+        }
+
+        return $categories;
     }
 
     // READ - Consultar uma categoria pelo ID
     public function getCategoryById(int $id): ?Category
     {
-        return $this->categories[$id] ?? null;
+        $sql = "SELECT * FROM categories WHERE id = ?";
+
+        $stmt = $this->connection->prepare($sql);
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+        $row = $result->fetch_assoc();
+
+        $stmt->close();
+
+        if (!$row) {
+            return null;
+        }
+
+        return $this->createCategoryFromRow($row);
     }
 
     // UPDATE - Atualizar uma categoria
@@ -46,14 +77,19 @@ class CategoryManager
         string $description
     ): bool {
 
-        $category = $this->getCategoryById($id);
-
-        if ($category === null) {
+        if ($this->getCategoryById($id) === null) {
             return false;
         }
 
-        $category->setName($name);
-        $category->setDescription($description);
+        $sql = "UPDATE categories
+                SET name = ?, description = ?
+                WHERE id = ?";
+
+        $stmt = $this->connection->prepare($sql);
+        $stmt->bind_param("ssi", $name, $description, $id);
+        $stmt->execute();
+
+        $stmt->close();
 
         return true;
     }
@@ -61,29 +97,52 @@ class CategoryManager
     // DELETE - Eliminar uma categoria
     public function deleteCategory(int $id): bool
     {
-        if (!isset($this->categories[$id])) {
-            return false;
-        }
+        $sql = "DELETE FROM categories WHERE id = ?";
 
-        unset($this->categories[$id]);
+        $stmt = $this->connection->prepare($sql);
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
 
-        return true;
+        $deleted = $stmt->affected_rows > 0;
+
+        $stmt->close();
+
+        return $deleted;
     }
 
     // SEARCH - Pesquisar categorias pelo nome
     public function searchCategories(string $search): array
     {
-        $results = [];
+        $sql = "SELECT * FROM categories
+                WHERE name LIKE ?
+                ORDER BY id ASC";
 
-        foreach ($this->categories as $category) {
+        $searchTerm = "%" . $search . "%";
 
-            if (
-                stripos($category->getName(), $search) !== false
-            ) {
-                $results[] = $category;
-            }
+        $stmt = $this->connection->prepare($sql);
+        $stmt->bind_param("s", $searchTerm);
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+
+        $categories = [];
+
+        while ($row = $result->fetch_assoc()) {
+            $categories[] = $this->createCategoryFromRow($row);
         }
 
-        return $results;
+        $stmt->close();
+
+        return $categories;
+    }
+
+    // Converter um registo da base de dados num objeto Category
+    private function createCategoryFromRow(array $row): Category
+    {
+        return new Category(
+            (int) $row['id'],
+            $row['name'],
+            $row['description']
+        );
     }
 }
