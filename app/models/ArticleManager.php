@@ -1,12 +1,16 @@
 <?php
 
 require_once __DIR__ . '/Article.php';
+require_once __DIR__ . '/../../config/database.php';
 
 class ArticleManager
 {
-    private array $articles = [];
+    private mysqli $connection;
 
-    private int $nextId = 1;
+    public function __construct()
+    {
+        $this->connection = Database::connect();
+    }
 
     // CREATE - Criar uma notícia
     public function createArticle(
@@ -14,39 +18,81 @@ class ArticleManager
         string $summary,
         string $content,
         ?string $image,
-        string $category,
-        string $author,
+        int $categoryId,
+        int $authorId,
         ?string $publishedAt
     ): Article {
 
-        $article = new Article(
-            $this->nextId,
+        $sql = "INSERT INTO articles
+                (title, summary, content, image, category_id, author_id, published_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)";
+
+        $stmt = $this->connection->prepare($sql);
+
+        $stmt->bind_param(
+            "ssssiis",
             $title,
             $summary,
             $content,
             $image,
-            $category,
-            $author,
+            $categoryId,
+            $authorId,
             $publishedAt
         );
 
-        $this->articles[$this->nextId] = $article;
+        $stmt->execute();
 
-        $this->nextId++;
+        $id = $this->connection->insert_id;
 
-        return $article;
+        $stmt->close();
+
+        return new Article(
+            $id,
+            $title,
+            $summary,
+            $content,
+            $image,
+            $categoryId,
+            $authorId,
+            $publishedAt
+        );
     }
 
     // READ - Consultar todas as notícias
     public function getAllArticles(): array
     {
-        return array_values($this->articles);
+        $sql = "SELECT * FROM articles ORDER BY id DESC";
+
+        $result = $this->connection->query($sql);
+
+        $articles = [];
+
+        while ($row = $result->fetch_assoc()) {
+            $articles[] = $this->createArticleFromRow($row);
+        }
+
+        return $articles;
     }
 
     // READ - Consultar uma notícia pelo ID
     public function getArticleById(int $id): ?Article
     {
-        return $this->articles[$id] ?? null;
+        $sql = "SELECT * FROM articles WHERE id = ?";
+
+        $stmt = $this->connection->prepare($sql);
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+        $row = $result->fetch_assoc();
+
+        $stmt->close();
+
+        if (!$row) {
+            return null;
+        }
+
+        return $this->createArticleFromRow($row);
     }
 
     // UPDATE - Atualizar uma notícia
@@ -56,24 +102,41 @@ class ArticleManager
         string $summary,
         string $content,
         ?string $image,
-        string $category,
-        string $author,
+        int $categoryId,
+        int $authorId,
         ?string $publishedAt
     ): bool {
 
-        $article = $this->getArticleById($id);
-
-        if ($article === null) {
+        if ($this->getArticleById($id) === null) {
             return false;
         }
 
-        $article->setTitle($title);
-        $article->setSummary($summary);
-        $article->setContent($content);
-        $article->setImage($image);
-        $article->setCategory($category);
-        $article->setAuthor($author);
-        $article->setPublishedAt($publishedAt);
+        $sql = "UPDATE articles
+                SET title = ?,
+                    summary = ?,
+                    content = ?,
+                    image = ?,
+                    category_id = ?,
+                    author_id = ?,
+                    published_at = ?
+                WHERE id = ?";
+
+        $stmt = $this->connection->prepare($sql);
+
+        $stmt->bind_param(
+            "ssssiisi",
+            $title,
+            $summary,
+            $content,
+            $image,
+            $categoryId,
+            $authorId,
+            $publishedAt,
+            $id
+        );
+
+        $stmt->execute();
+        $stmt->close();
 
         return true;
     }
@@ -81,64 +144,111 @@ class ArticleManager
     // DELETE - Eliminar uma notícia
     public function deleteArticle(int $id): bool
     {
-        if (!isset($this->articles[$id])) {
-            return false;
-        }
+        $sql = "DELETE FROM articles WHERE id = ?";
 
-        unset($this->articles[$id]);
+        $stmt = $this->connection->prepare($sql);
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
 
-        return true;
+        $deleted = $stmt->affected_rows > 0;
+
+        $stmt->close();
+
+        return $deleted;
     }
 
     // SEARCH - Pesquisar notícias
     public function searchArticles(string $search): array
     {
-        $results = [];
+        $sql = "SELECT * FROM articles
+                WHERE title LIKE ? OR content LIKE ?
+                ORDER BY id DESC";
 
-        foreach ($this->articles as $article) {
+        $searchTerm = "%" . $search . "%";
 
-            if (
-                stripos($article->getTitle(), $search) !== false ||
-                stripos($article->getContent(), $search) !== false
-            ) {
-                $results[] = $article;
-            }
+        $stmt = $this->connection->prepare($sql);
+
+        $stmt->bind_param(
+            "ss",
+            $searchTerm,
+            $searchTerm
+        );
+
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+
+        $articles = [];
+
+        while ($row = $result->fetch_assoc()) {
+            $articles[] = $this->createArticleFromRow($row);
         }
 
-        return $results;
+        $stmt->close();
+
+        return $articles;
     }
 
     // FILTER - Filtrar notícias por categoria
-    public function filterByCategory(string $category): array
+    public function filterByCategory(int $categoryId): array
     {
-        $results = [];
+        $sql = "SELECT * FROM articles
+                WHERE category_id = ?
+                ORDER BY id DESC";
 
-        foreach ($this->articles as $article) {
+        $stmt = $this->connection->prepare($sql);
+        $stmt->bind_param("i", $categoryId);
+        $stmt->execute();
 
-            if (
-                strcasecmp($article->getCategory(), $category) === 0
-            ) {
-                $results[] = $article;
-            }
+        $result = $stmt->get_result();
+
+        $articles = [];
+
+        while ($row = $result->fetch_assoc()) {
+            $articles[] = $this->createArticleFromRow($row);
         }
 
-        return $results;
+        $stmt->close();
+
+        return $articles;
     }
 
     // FILTER - Filtrar notícias por autor
-    public function filterByAuthor(string $author): array
+    public function filterByAuthor(int $authorId): array
     {
-        $results = [];
+        $sql = "SELECT * FROM articles
+                WHERE author_id = ?
+                ORDER BY id DESC";
 
-        foreach ($this->articles as $article) {
+        $stmt = $this->connection->prepare($sql);
+        $stmt->bind_param("i", $authorId);
+        $stmt->execute();
 
-            if (
-                strcasecmp($article->getAuthor(), $author) === 0
-            ) {
-                $results[] = $article;
-            }
+        $result = $stmt->get_result();
+
+        $articles = [];
+
+        while ($row = $result->fetch_assoc()) {
+            $articles[] = $this->createArticleFromRow($row);
         }
 
-        return $results;
+        $stmt->close();
+
+        return $articles;
+    }
+
+    // Converter um registo da base de dados num objeto Article
+    private function createArticleFromRow(array $row): Article
+    {
+        return new Article(
+            (int) $row['id'],
+            $row['title'],
+            $row['summary'],
+            $row['content'],
+            $row['image'],
+            (int) $row['category_id'],
+            (int) $row['author_id'],
+            $row['published_at']
+        );
     }
 }

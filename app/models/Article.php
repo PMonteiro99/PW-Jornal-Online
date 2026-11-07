@@ -7,8 +7,8 @@ class Article
     private string $summary;
     private string $content;
     private ?string $image;
-    private string $category;
-    private string $author;
+    private int $categoryId;
+    private int $authorId;
     private ?string $publishedAt;
 
     public function __construct(
@@ -17,8 +17,8 @@ class Article
         string $summary,
         string $content,
         ?string $image,
-        string $category,
-        string $author,
+        int $categoryId,
+        int $authorId,
         ?string $publishedAt
     ) {
         $this->id = $id;
@@ -26,89 +26,25 @@ class Article
         $this->summary = $summary;
         $this->content = $content;
         $this->image = $image;
-        $this->category = $category;
-        $this->author = $author;
+        $this->categoryId = $categoryId;
+        $this->authorId = $authorId;
         $this->publishedAt = $publishedAt;
     }
 
-    // Consultar os atributos
+    public function getId(): int { return $this->id; }
+    public function getTitle(): string { return $this->title; }
+    public function getSummary(): string { return $this->summary; }
+    public function getContent(): string { return $this->content; }
+    public function getImage(): ?string { return $this->image; }
+    public function getCategoryId(): int { return $this->categoryId; }
+    public function getAuthorId(): int { return $this->authorId; }
+    public function getPublishedAt(): ?string { return $this->publishedAt; }
 
-    public function getId(): int
-    {
-        return $this->id;
-    }
-
-    public function getTitle(): string
-    {
-        return $this->title;
-    }
-
-    public function getSummary(): string
-    {
-        return $this->summary;
-    }
-
-    public function getContent(): string
-    {
-        return $this->content;
-    }
-
-    public function getImage(): ?string
-    {
-        return $this->image;
-    }
-
-    public function getCategory(): string
-    {
-        return $this->category;
-    }
-
-    public function getAuthor(): string
-    {
-        return $this->author;
-    }
-
-    public function getPublishedAt(): ?string
-    {
-        return $this->publishedAt;
-    }
-
-    // Alterar os atributos
-
-    public function setTitle(string $title): void
-    {
-        $this->title = $title;
-    }
-
-    public function setSummary(string $summary): void
-    {
-        $this->summary = $summary;
-    }
-
-    public function setContent(string $content): void
-    {
-        $this->content = $content;
-    }
-
-    public function setImage(?string $image): void
-    {
-        $this->image = $image;
-    }
-
-    public function setCategory(string $category): void
-    {
-        $this->category = $category;
-    }
-
-    public function setAuthor(string $author): void
-    {
-        $this->author = $author;
-    }
-
-    public function setPublishedAt(?string $publishedAt): void
-    {
-        $this->publishedAt = $publishedAt;
-    }
+    public function setTitle(string $title): void { $this->title = $title; }
+    public function setSummary(string $summary): void { $this->summary = $summary; }
+    public function setContent(string $content): void { $this->content = $content; }
+    public function setImage(?string $image): void { $this->image = $image; }
+    public function setCategoryId(int $categoryId): void { $this->categoryId = $categoryId; }
+    public function setAuthorId(int $authorId): void { $this->authorId = $authorId; }
+    public function setPublishedAt(?string $publishedAt): void { $this->publishedAt = $publishedAt; }
 }
-
-
