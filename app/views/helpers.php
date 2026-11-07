@@ -53,3 +53,65 @@ function is_current(string $caminho, bool $seccao = false): bool
 
     return $atual === $caminho || ($seccao && strpos($atual, $caminho . '/') === 0);
 }
+
+// Nome da categoria de um artigo (procura na lista de categorias enviada pelo Controller)
+function category_name(array $categories, int $categoryId): string
+{
+    foreach ($categories as $categoria) {
+        if ($categoria->getId() === $categoryId) {
+            return $categoria->getName();
+        }
+    }
+
+    return 'Sem categoria';
+}
+
+// Texto curto: corta nas $max letras e acrescenta "…"
+function excerpt(string $texto, int $max = 130): string
+{
+    return mb_strlen($texto) > $max ? rtrim(mb_substr($texto, 0, $max)) . '…' : $texto;
+}
+
+// Data em português. Ex.: "7 de novembro de 2026" (devolve '' se não houver data)
+function format_date(?string $data, bool $comHora = false): string
+{
+    $momento = $data ? strtotime($data) : false;
+
+    if ($momento === false) {
+        return '';
+    }
+
+    $meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+              'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+    $texto = date('j', $momento) . ' de ' . $meses[(int) date('n', $momento) - 1] . ' de ' . date('Y', $momento);
+
+    return $comHora ? $texto . ', ' . date('H:i', $momento) : $texto;
+}
+
+// Uma notícia só é visível se não tiver data de publicação ou se essa data já passou
+function is_published(Article $artigo): bool
+{
+    $data = $artigo->getPublishedAt();
+
+    return $data === null || strtotime($data) <= time();
+}
+
+// Filtra uma lista de notícias, ficando só com as já publicadas
+function published_only(array $artigos): array
+{
+    return array_values(array_filter($artigos, 'is_published'));
+}
+
+// HTML da imagem de uma notícia (ou um bloco decorativo, se não tiver imagem)
+function article_image(Article $artigo, string $classe = ''): string
+{
+    if ($artigo->getImage()) {
+        return '<img src="' . e(image_url($artigo->getImage())) . '"'
+             . ' alt="' . e($artigo->getTitle()) . '"'
+             . ' class="' . e($classe) . '" loading="lazy">';
+    }
+
+    return '<div class="img-placeholder ' . e($classe) . '" role="img" aria-label="Sem imagem">'
+         . '<span>Jornal Online</span></div>';
+}
