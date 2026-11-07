@@ -1,4 +1,3 @@
-
 <?php
 
 require_once __DIR__ . '/Category.php';
@@ -134,6 +133,14 @@ class CategoryManager
         $stmt->close();
 
         return $categories;
+    }
+
+    // COUNT - Número total de categorias
+    public function countCategories(): int
+    {
+        $result = $this->connection->query("SELECT COUNT(*) FROM categories");
+
+        return (int) $result->fetch_row()[0];
     }
 
     // Converter um registo da base de dados num objeto Category

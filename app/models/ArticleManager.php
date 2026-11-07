@@ -237,6 +237,14 @@ class ArticleManager
         return $articles;
     }
 
+    // COUNT - Número total de notícias
+    public function countArticles(): int
+    {
+        $result = $this->connection->query("SELECT COUNT(*) FROM articles");
+
+        return (int) $result->fetch_row()[0];
+    }
+
     // Converter um registo da base de dados num objeto Article
     private function createArticleFromRow(array $row): Article
     {
