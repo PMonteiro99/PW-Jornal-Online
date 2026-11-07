@@ -553,3 +553,84 @@ img {
     border: 1px dashed var(--cor-borda);
     border-radius: var(--raio);
 }
+
+/* =========================================================
+   4. PÁGINA INICIAL — notícia em destaque
+   ========================================================= */
+
+/* ---------- Destaque ---------- */
+.hero {
+    display: grid;
+    grid-template-columns: 1fr;
+    overflow: hidden;
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra);
+}
+
+.hero__media {
+    display: block;
+}
+
+.hero__img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.hero__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: var(--espaco-md);
+}
+
+.hero__title {
+    font-size: 1.6rem;
+}
+
+.hero__title a {
+    color: var(--cor-primaria-escura);
+}
+
+.hero__title a:hover {
+    color: var(--cor-destaque);
+}
+
+.hero__summary {
+    font-size: 1.05rem;
+    color: var(--cor-texto-suave);
+}
+
+.hero__meta {
+    margin-bottom: var(--espaco-sm);
+    font-size: 0.85rem;
+    color: var(--cor-texto-suave);
+}
+
+@media (min-width: 900px) {
+    .hero {
+        grid-template-columns: 3fr 2fr;
+    }
+
+    .hero__img,
+    .hero .img-placeholder {
+        height: 100%;
+        aspect-ratio: auto;
+    }
+
+    .hero__body {
+        padding: var(--espaco-lg);
+    }
+
+    .hero__title {
+        font-size: 2.1rem;
+    }
+}
+
+.home-section__more {
+    margin: var(--espaco-md) 0 0;
+    text-align: center;
+}
