@@ -634,3 +634,59 @@ img {
     margin: var(--espaco-md) 0 0;
     text-align: center;
 }
+
+/* =========================================================
+   5. LISTA DE NOTÍCIAS E PESQUISA — cabeçalho e paginação
+   ========================================================= */
+
+/* ---------- Cabeçalho da pesquisa ---------- */
+.search-header {
+    margin-bottom: var(--espaco-md);
+    padding-bottom: var(--espaco-xs);
+    border-bottom: 3px solid var(--cor-destaque);
+}
+
+.search-header h1 {
+    margin-bottom: 0.2rem;
+}
+
+.search-header p {
+    margin: 0;
+    color: var(--cor-texto-suave);
+}
+
+/* ---------- Paginação ---------- */
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: var(--espaco-lg);
+}
+
+.pagination__item {
+    min-width: 2.5rem;
+    padding: 0.5rem 0.9rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--cor-primaria);
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+}
+
+a.pagination__item:hover {
+    color: #fff;
+    background: var(--cor-primaria);
+}
+
+.pagination__item.is-active {
+    color: #fff;
+    background: var(--cor-primaria);
+    border-color: var(--cor-primaria);
+}
+
+.pagination__item.is-disabled {
+    color: var(--cor-texto-suave);
+    opacity: 0.6;
+}

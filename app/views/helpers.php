@@ -115,3 +115,27 @@ function article_image(Article $artigo, string $classe = ''): string
     return '<div class="img-placeholder ' . e($classe) . '" role="img" aria-label="Sem imagem">'
          . '<span>Jornal Online</span></div>';
 }
+
+// Divide uma lista em páginas (usa o parâmetro ?page=N do URL)
+function paginate(array $itens, int $porPagina = 9): array
+{
+    $total = count($itens);
+    $paginas = max(1, (int) ceil($total / $porPagina));
+    $pagina = min(max(1, (int) ($_GET['page'] ?? 1)), $paginas);
+
+    return [
+        'itens'   => array_slice($itens, ($pagina - 1) * $porPagina, $porPagina),
+        'pagina'  => $pagina,
+        'paginas' => $paginas,
+        'total'   => $total,
+    ];
+}
+
+// URL da página atual com outro número de página (mantém a pesquisa ?q=...)
+function page_url(int $pagina): string
+{
+    $parametros = $_GET;
+    $parametros['page'] = $pagina;
+
+    return strtok($_SERVER['REQUEST_URI'] ?? '/', '?') . '?' . http_build_query($parametros);
+}
