@@ -149,16 +149,4 @@ class AdminController extends Controller
 
         $this->redirect('/admin/noticias');
     }
-
-    /**
-     * Converte o identificador recebido num inteiro positivo (ou null).
-     */
-    private function readId(mixed $value): ?int
-    {
-        $id = filter_var($value, FILTER_VALIDATE_INT, [
-            'options' => ['min_range' => 1]
-        ]);
-
-        return $id === false ? null : $id;
-    }
 }

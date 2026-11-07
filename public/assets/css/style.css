@@ -817,6 +817,16 @@ a.pagination__item:hover {
     background: #a00d25;
 }
 
+.btn:disabled,
+.btn:disabled:hover {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.btn--danger:disabled:hover {
+    background: var(--cor-destaque);
+}
+
 /* ---------- Elementos comuns ---------- */
 .eyebrow {
     margin-bottom: 0.35rem;
@@ -853,6 +863,13 @@ a.pagination__item:hover {
     background: var(--cor-sucesso-fundo);
     border-color: #b7ebc9;
     border-left-color: var(--cor-sucesso);
+}
+
+.alert--warning {
+    color: var(--cor-aviso);
+    background: var(--cor-aviso-fundo);
+    border-color: #fde3b7;
+    border-left-color: var(--cor-aviso);
 }
 
 /* Etiquetas de estado */
@@ -926,6 +943,45 @@ a.pagination__item:hover {
     outline: none;
     border-color: var(--cor-primaria-clara);
     box-shadow: 0 0 0 4px rgba(40, 87, 128, 0.15);
+}
+
+/* Campo com erro de validação */
+.form-input.is-invalid {
+    border-color: var(--cor-erro);
+}
+
+.form-input.is-invalid:focus {
+    box-shadow: 0 0 0 4px rgba(180, 35, 24, 0.15);
+}
+
+.form-error,
+.form-hint {
+    margin: 0;
+    font-size: 0.82rem;
+}
+
+.form-error {
+    font-weight: 600;
+    color: var(--cor-erro);
+}
+
+.form-hint {
+    color: var(--cor-texto-suave);
+}
+
+/* Formulário dentro de um cartão do painel */
+.form-card {
+    max-width: 640px;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: var(--espaco-xs);
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--cor-borda);
 }
 
 /* ---------- Página de login ---------- */
@@ -1253,6 +1309,14 @@ a.pagination__item:hover {
     color: var(--cor-primaria-escura);
 }
 
+/* Contador e botão principal, à direita do título */
+.page-head__side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-sm);
+}
+
 @media (min-width: 768px) {
     .page-head__title {
         font-size: 2.25rem;
@@ -1436,6 +1500,46 @@ a.pagination__item:hover {
     color: var(--cor-texto-suave);
 }
 
+/* Lista de dados (rótulo e valor) */
+.detail-list {
+    margin: 0;
+}
+
+.detail-list__row {
+    display: grid;
+    gap: 0.15rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--cor-linha);
+}
+
+.detail-list__row:first-child {
+    padding-top: 0;
+}
+
+.detail-list__row:last-child {
+    border-bottom: 0;
+}
+
+.detail-list dt {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cor-texto-suave);
+}
+
+.detail-list dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 600px) {
+    .detail-list__row {
+        grid-template-columns: 10rem minmax(0, 1fr);
+        align-items: baseline;
+    }
+}
+
 /* Lista de atalhos de gestão */
 .action-list {
     display: grid;
@@ -1548,6 +1652,10 @@ a.action-list__item:hover {
     margin: 0 0 0 0.4rem;
 }
 
+.data-table__actions .btn + .btn {
+    margin-left: 0.4rem;
+}
+
 /* Telemóvel: cada linha da tabela passa a ser um cartão */
 @media (max-width: 767px) {
     .table-wrap {
@@ -1625,6 +1733,10 @@ a.action-list__item:hover {
 
     .data-table__actions form {
         margin: 0;
+    }
+
+    .data-table__actions .btn + .btn {
+        margin-left: 0;
     }
 }
 

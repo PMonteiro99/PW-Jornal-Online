@@ -90,6 +90,18 @@ class Controller
     }
 
     /**
+     * Converte um identificador recebido num inteiro positivo (ou null).
+     */
+    protected function readId(mixed $value): ?int
+    {
+        $id = filter_var($value, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1]
+        ]);
+
+        return $id === false ? null : $id;
+    }
+
+    /**
      * Verifica se o utilizador tem sessão iniciada.
      */
     protected function requireLogin(): void

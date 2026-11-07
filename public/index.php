@@ -25,6 +25,7 @@ require_once __DIR__ . '/../core/Router.php';
 // Carregar controladores
 require_once __DIR__ . '/../app/controllers/AuthController.php';
 require_once __DIR__ . '/../app/controllers/AdminController.php';
+require_once __DIR__ . '/../app/controllers/AdminJournalistController.php';
 require_once __DIR__ . '/../app/controllers/JournalistController.php';
 
 // Criar o Router
@@ -40,6 +41,11 @@ $router->get('/admin', [AdminController::class, 'dashboard']);
 $router->get('/admin/noticias', [AdminController::class, 'articles']);
 $router->get('/admin/noticias/ver', [AdminController::class, 'showArticle']);
 $router->post('/admin/noticias/eliminar', [AdminController::class, 'deleteArticle']);
+$router->get('/admin/jornalistas', [AdminJournalistController::class, 'index']);
+$router->get('/admin/jornalistas/criar', [AdminJournalistController::class, 'create']);
+$router->post('/admin/jornalistas/criar', [AdminJournalistController::class, 'store']);
+$router->get('/admin/jornalistas/ver', [AdminJournalistController::class, 'show']);
+$router->post('/admin/jornalistas/eliminar', [AdminJournalistController::class, 'delete']);
 
 // Rotas dos jornalistas
 $router->get('/jornalista', [JournalistController::class, 'dashboard']);

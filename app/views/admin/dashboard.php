@@ -18,7 +18,7 @@ $firstName = explode(' ', trim($_SESSION['user_name'] ?? ''))[0];
 
 $statCards = [
     'articles' => ['label' => 'Notícias', 'hint' => 'publicadas e agendadas', 'link' => 'admin/noticias', 'icon' => 'M4 5h12v14H6a2 2 0 0 1-2-2V5Zm12 4h4v8a2 2 0 0 1-2 2h-2M7 9h6M7 12h6M7 15h4'],
-    'journalists' => ['label' => 'Jornalistas', 'hint' => 'contas da equipa editorial', 'link' => null, 'icon' => 'M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM21 19v-1a4 4 0 0 0-3-3.87M15.5 4.13a3 3 0 0 1 0 5.74'],
+    'journalists' => ['label' => 'Jornalistas', 'hint' => 'contas da equipa editorial', 'link' => 'admin/jornalistas', 'icon' => 'M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM21 19v-1a4 4 0 0 0-3-3.87M15.5 4.13a3 3 0 0 1 0 5.74'],
     'categories' => ['label' => 'Categorias', 'hint' => 'secções do jornal', 'link' => null, 'icon' => 'M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z'],
 ];
 ?>
@@ -113,13 +113,13 @@ $statCards = [
                 </a>
             </li>
             <li>
-                <div class="action-list__item is-disabled">
+                <a href="<?= url('admin/jornalistas') ?>" class="action-list__item">
                     <span>
                         <strong>Gestão de jornalistas</strong>
-                        <small>Consulta e gere as contas dos membros da equipa editorial.</small>
+                        <small>Consulta, cria e elimina as contas dos membros da equipa editorial.</small>
                     </span>
-                    <span class="badge">Brevemente</span>
-                </div>
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
             </li>
         </ul>
     </section>
