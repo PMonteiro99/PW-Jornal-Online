@@ -24,7 +24,7 @@ foreach ($initialParts as $part) {
 
 // Ligações do menu, conforme o perfil
 $panelLinks = $isAdmin
-    ? ['admin' => 'Painel', 'admin/noticias' => 'Notícias']
+    ? ['admin' => 'Painel', 'admin/noticias' => 'Notícias', 'admin/jornalistas' => 'Jornalistas']
     : ['jornalista' => 'Painel'];
 ?>
 <!DOCTYPE html>
