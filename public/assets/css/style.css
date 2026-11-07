@@ -1,0 +1,420 @@
+/* =========================================================
+   Jornal Online — style.css
+   1. Base (variáveis, reset, tipografia, utilitários)
+   2. Layout (cabeçalho, menu, pesquisa, rodapé)
+   ========================================================= */
+
+:root {
+    /* Cores */
+    --cor-primaria: #173b5e;
+    --cor-primaria-escura: #0f2a44;
+    --cor-primaria-clara: #285780;
+    --cor-destaque: #c8102e;
+    --cor-texto: #1e293b;
+    --cor-texto-suave: #64748b;
+    --cor-fundo: #f8f6f1;
+    --cor-superficie: #ffffff;
+    --cor-borda: #e2e0d9;
+
+    /* Tipografia */
+    --fonte-titulos: Georgia, 'Times New Roman', Times, serif;
+    --fonte-texto: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+
+    /* Espaçamento e forma */
+    --espaco-xs: 0.5rem;
+    --espaco-sm: 1rem;
+    --espaco-md: 1.5rem;
+    --espaco-lg: 2.5rem;
+    --raio: 8px;
+    --sombra: 0 2px 10px rgba(15, 42, 68, 0.08);
+    --largura-max: 1180px;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: var(--fonte-texto);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--cor-texto);
+    background: var(--cor-fundo);
+}
+
+h1, h2, h3, h4 {
+    margin: 0 0 var(--espaco-xs);
+    font-family: var(--fonte-titulos);
+    line-height: 1.25;
+    color: var(--cor-primaria-escura);
+}
+
+p {
+    margin: 0 0 var(--espaco-sm);
+}
+
+a {
+    color: var(--cor-primaria);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--cor-destaque);
+}
+
+img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+:focus-visible {
+    outline: 3px solid var(--cor-primaria-clara);
+    outline-offset: 2px;
+}
+
+/* Contentor central reutilizável */
+.container {
+    width: 100%;
+    max-width: var(--largura-max);
+    margin-inline: auto;
+    padding-inline: var(--espaco-sm);
+}
+
+/* Texto visível apenas para leitores de ecrã */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Botão genérico */
+.btn {
+    display: inline-block;
+    padding: 0.6rem 1.2rem;
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: var(--cor-primaria);
+    border: 0;
+    border-radius: var(--raio);
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn:hover {
+    color: #fff;
+    background: var(--cor-primaria-clara);
+}
+
+/* Ligação "saltar para o conteúdo" (acessibilidade por teclado) */
+.skip-link {
+    position: absolute;
+    top: -100px;
+    left: var(--espaco-sm);
+    z-index: 100;
+    padding: 0.6rem 1rem;
+    color: #fff;
+    background: var(--cor-destaque);
+    border-radius: 0 0 var(--raio) var(--raio);
+}
+
+.skip-link:focus {
+    top: 0;
+    color: #fff;
+}
+
+/* Respeitar quem prefere menos animações */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@media (min-width: 768px) {
+    .container {
+        padding-inline: var(--espaco-md);
+    }
+}
+
+/* =========================================================
+   Jornal Online — style.css
+   1. Base (variáveis, reset, tipografia, utilitários)
+   2. Layout (cabeçalho, menu, pesquisa, rodapé)
+/* ---------- Menu de navegação ---------- */
+
+
+/* =========================================================
+   2. LAYOUT — estrutura da página: cabeçalho, menu, pesquisa e rodapé
+   ========================================================= */
+
+.site {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.site-main {
+    flex: 1;
+    padding-block: var(--espaco-md);
+}
+
+/* ---------- Cabeçalho ---------- */
+.site-header {
+    color: #fff;
+    background: var(--cor-primaria);
+    border-bottom: 4px solid var(--cor-destaque);
+}
+
+.site-header__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-sm);
+    padding-block: var(--espaco-sm);
+}
+
+.brand {
+    font-family: var(--fonte-titulos);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #fff;
+}
+
+.brand:hover {
+    color: #fff;
+}
+
+.brand span {
+    color: #ff8fa0;
+}
+
+/* ---------- Rodapé ---------- */
+.site-footer {
+    margin-top: var(--espaco-lg);
+    padding-block: var(--espaco-md);
+    color: #cbd5e1;
+    background: var(--cor-primaria-escura);
+    font-size: 0.9rem;
+}
+
+.site-footer a {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.site-footer__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-xs);
+}
+
+@media (min-width: 768px) {
+    .site-main {
+        padding-block: var(--espaco-lg);
+    }
+
+    .site-footer__inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+/* ---------- Barra de pesquisa ---------- */
+.search-form {
+    display: flex;
+    flex: 1 1 100%;
+    min-width: 0;
+    order: 3; /* em ecrãs pequenos fica numa linha própria, abaixo da marca */
+    gap: 0.4rem;
+}
+
+.search-form input[type='search'] {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    padding: 0.55rem 0.8rem;
+    font: inherit;
+    color: var(--cor-texto);
+    background: #fff;
+    border: 2px solid transparent;
+    border-radius: var(--raio);
+}
+
+.search-form input[type='search']:focus-visible {
+    outline: none;
+    border-color: var(--cor-destaque);
+}
+
+.search-form__btn {
+    padding: 0.55rem 1rem;
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: var(--cor-destaque);
+    border: 0;
+    border-radius: var(--raio);
+    cursor: pointer;
+}
+
+.search-form__btn:hover {
+    background: #a30d26;
+}
+
+@media (min-width: 768px) {
+    .site-header__top {
+        flex-wrap: nowrap;
+    }
+
+    .search-form {
+        flex: 0 1 340px;
+        order: 0;
+    }
+}
+
+.nav-toggle {
+    display: none;
+    min-width: 44px; /* área de toque recomendada */
+    min-height: 44px;
+    padding: 0.6rem;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: var(--raio);
+    cursor: pointer;
+}
+
+/* Ícone "hambúrguer" desenhado só com CSS */
+.nav-toggle__bars,
+.nav-toggle__bars::before,
+.nav-toggle__bars::after {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: #fff;
+    border-radius: 2px;
+    transition: transform 0.2s, opacity 0.2s;
+}
+
+.nav-toggle__bars {
+    position: relative;
+}
+
+.nav-toggle__bars::before,
+.nav-toggle__bars::after {
+    content: '';
+    position: absolute;
+    left: 0;
+}
+
+.nav-toggle__bars::before { top: -7px; }
+.nav-toggle__bars::after  { top: 7px; }
+
+.nav-toggle[aria-expanded='true'] .nav-toggle__bars {
+    background: transparent;
+}
+
+.nav-toggle[aria-expanded='true'] .nav-toggle__bars::before {
+    transform: translateY(7px) rotate(45deg);
+}
+
+.nav-toggle[aria-expanded='true'] .nav-toggle__bars::after {
+    transform: translateY(-7px) rotate(-45deg);
+}
+
+.main-nav {
+    background: var(--cor-primaria-escura);
+}
+
+.main-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    margin-block: 0;
+    padding-block: 0;
+    list-style: none;
+}
+
+.main-nav__link {
+    display: block;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #dbeafe;
+    border-bottom: 3px solid transparent;
+}
+
+.main-nav__link:hover,
+.main-nav__link.is-active {
+    color: #fff;
+    background: var(--cor-primaria-clara);
+    border-bottom-color: var(--cor-destaque);
+}
+
+/* Em ecrãs pequenos o menu fica recolhido (só se o JavaScript estiver ativo) */
+@media (max-width: 767px) {
+    .js .nav-toggle {
+        display: block;
+    }
+
+    .js .main-nav {
+        display: none;
+    }
+
+    .js .main-nav.is-open {
+        display: block;
+    }
+
+    .main-nav__list {
+        flex-direction: column;
+        padding-inline: 0;
+    }
+
+    .main-nav__link {
+        padding-inline: var(--espaco-md);
+        border-bottom: 0;
+        border-left: 4px solid transparent;
+    }
+
+    .main-nav__link:hover,
+    .main-nav__link.is-active {
+        border-left-color: var(--cor-destaque);
+    }
+}
+
+/* Tablet: menu mais compacto para caber numa só linha */
+@media (min-width: 768px) and (max-width: 991px) {
+    .main-nav__link {
+        padding-inline: 0.65rem;
+        font-size: 0.9rem;
+    }
+}
+
+/* Telemóveis muito pequenos */
+@media (max-width: 380px) {
+    .brand {
+        font-size: 1.3rem;
+    }
+
+    .search-form__btn {
+        padding-inline: 0.7rem;
+    }
+}
