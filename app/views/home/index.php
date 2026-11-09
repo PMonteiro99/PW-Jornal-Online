@@ -38,7 +38,7 @@ $latest = array_slice($articles, 0, 11);       // as seguintes vão para a grelh
             </a>
 
             <h1 class="hero__title" id="destaque-titulo">
-                <a href="<?= url('articles/' . $featured->getId()) ?>"><?= e($featured->getTitle()) ?></a>
+                <a href="<?= article_url($featured->getId()) ?>"><?= e($featured->getTitle()) ?></a>
             </h1>
 
             <p class="hero__summary"><?= e($featured->getSummary()) ?></p>
@@ -49,7 +49,7 @@ $latest = array_slice($articles, 0, 11);       // as seguintes vão para a grelh
                 </time>
             <?php endif; ?>
 
-            <a href="<?= url('articles/' . $featured->getId()) ?>" class="btn">Ler notícia</a>
+            <a href="<?= article_url($featured->getId()) ?>" class="btn">Ler notícia</a>
 
         </div>
 
