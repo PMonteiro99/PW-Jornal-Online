@@ -12,14 +12,14 @@ require_once __DIR__ . '/../helpers.php';
 
 // Notícia inexistente ou ainda não publicada
 if (!isset($article) || !is_published($article)) {
-    http_response_code(404);
+    http_response_code(empty($loadError) ? 404 : 503);
     $pageTitle = 'Notícia não encontrada';
     require __DIR__ . '/../layouts/header.php';
     ?>
     <section class="empty-state">
         <h1>Notícia não encontrada</h1>
         <p>A notícia que procura não existe ou já não está disponível.</p>
-        <a href="<?= url('articles') ?>" class="btn">Ver todas as notícias</a>
+        <a href="<?= url('noticias') ?>" class="btn">Ver todas as notícias</a>
     </section>
     <?php
     require __DIR__ . '/../layouts/footer.php';
@@ -42,12 +42,12 @@ $data = $article->getPublishedAt();
     <nav class="breadcrumb" aria-label="Caminho de navegação">
         <a href="<?= url('/') ?>">Início</a>
         <span aria-hidden="true">/</span>
-        <a href="<?= url('categories/' . $article->getCategoryId()) ?>"><?= e($nomeCategoria) ?></a>
+        <a href="<?= category_url($article->getCategoryId()) ?>"><?= e($nomeCategoria) ?></a>
     </nav>
 
     <header class="article__header">
 
-        <a href="<?= url('categories/' . $article->getCategoryId()) ?>" class="tag"><?= e($nomeCategoria) ?></a>
+        <a href="<?= category_url($article->getCategoryId()) ?>" class="tag"><?= e($nomeCategoria) ?></a>
 
         <h1 class="article__title"><?= e($article->getTitle()) ?></h1>
 
@@ -79,7 +79,7 @@ $data = $article->getPublishedAt();
     </div>
 
     <p class="article__back">
-        <a href="<?= url('articles') ?>">&larr; Voltar às notícias</a>
+        <a href="<?= url('noticias') ?>">&larr; Voltar às notícias</a>
     </p>
 
 </article>
