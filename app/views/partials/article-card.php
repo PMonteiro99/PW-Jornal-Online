@@ -3,7 +3,7 @@
  * Cartão de uma notícia (usado nas listas da página inicial, notícias, categorias e pesquisa).
  * Variáveis: $article (objeto Article) e $categories (array de objetos Category).
  */
-$ligacao = url('articles/' . $article->getId());
+$ligacao = article_url($article->getId());
 $nomeCategoria = category_name($categories ?? [], $article->getCategoryId());
 $data = $article->getPublishedAt();
 ?>
@@ -15,7 +15,7 @@ $data = $article->getPublishedAt();
 
     <div class="news-card__body">
 
-        <a href="<?= url('categories/' . $article->getCategoryId()) ?>" class="tag"><?= e($nomeCategoria) ?></a>
+        <a href="<?= category_url($article->getCategoryId()) ?>" class="tag"><?= e($nomeCategoria) ?></a>
 
         <h3 class="news-card__title">
             <a href="<?= $ligacao ?>"><?= e($article->getTitle()) ?></a>

@@ -27,13 +27,13 @@ $latest = array_slice($articles, 0, 11);       // as seguintes vão para a grelh
     <!-- Notícia em destaque -->
     <section class="hero" aria-labelledby="destaque-titulo">
 
-        <a href="<?= url('articles/' . $featured->getId()) ?>" class="hero__media" tabindex="-1" aria-hidden="true">
+        <a href="<?= article_url($featured->getId()) ?>" class="hero__media" tabindex="-1" aria-hidden="true">
             <?= article_image($featured, 'hero__img') ?>
         </a>
 
         <div class="hero__body">
 
-            <a href="<?= url('categories/' . $featured->getCategoryId()) ?>" class="tag">
+            <a href="<?= category_url($featured->getCategoryId()) ?>" class="tag">
                 <?= e(category_name($categories ?? [], $featured->getCategoryId())) ?>
             </a>
 
@@ -66,7 +66,7 @@ $latest = array_slice($articles, 0, 11);       // as seguintes vão para a grelh
             ?>
 
             <p class="home-section__more">
-                <a href="<?= url('articles') ?>" class="btn">Ver todas as notícias</a>
+                <a href="<?= url('noticias') ?>" class="btn">Ver todas as notícias</a>
             </p>
         </section>
     <?php endif; ?>

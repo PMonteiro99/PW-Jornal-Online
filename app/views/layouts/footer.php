@@ -13,9 +13,9 @@ require_once __DIR__ . '/../helpers.php';
                 <p>&copy; <?= date('Y') ?> Jornal Online. Todos os direitos reservados.</p>
 
                 <p>
-                    <a href="<?= url('categories') ?>">Categorias</a>
+                    <a href="<?= url('categorias') ?>">Categorias</a>
                     &nbsp;|&nbsp;
-                    <a href="<?= url('about') ?>">Sobre Nós</a>
+                    <a href="<?= url('sobre') ?>">Sobre Nós</a>
                     &nbsp;|&nbsp;
                     <a href="<?= url('login') ?>">Administração</a>
                 </p>

@@ -11,7 +11,7 @@ function e(?string $texto): string
     return htmlspecialchars((string) $texto, ENT_QUOTES, 'UTF-8');
 }
 
-// URL de uma página da aplicação. Ex.: url('articles/3')
+// URL de uma página da aplicação. Ex.: url('noticias')
 // BASE_URL (definida em public/index.php) permite correr o site numa subpasta.
 function url(string $caminho = ''): string
 {
@@ -138,4 +138,22 @@ function page_url(int $pagina): string
     $parametros['page'] = $pagina;
 
     return strtok($_SERVER['REQUEST_URI'] ?? '/', '?') . '?' . http_build_query($parametros);
+}
+
+// URL da página de uma notícia. Ex.: /noticias/ver?id=3
+function article_url(int $id): string
+{
+    return url('noticias/ver?id=' . $id);
+}
+
+// URL da página de uma categoria. Ex.: /categorias/ver?id=2
+function category_url(int $id): string
+{
+    return url('categorias/ver?id=' . $id);
+}
+
+// Indica se estamos na página da categoria $id
+function is_current_category(int $id): bool
+{
+    return is_current('categorias/ver') && (int) ($_GET['id'] ?? 0) === $id;
 }
