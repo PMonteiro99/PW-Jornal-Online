@@ -1823,3 +1823,105 @@ a.action-list__item:hover {
         font-size: 2.4rem;
     }
 }
+
+/* =========================================================
+   7. CATEGORIAS — lista de categorias e cabeçalho de categoria
+   ========================================================= */
+
+/* ---------- Lista de categorias ---------- */
+.category-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--espaco-md);
+}
+
+@media (min-width: 600px) {
+    .category-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 992px) {
+    .category-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.category-card {
+    display: flex;
+    flex-direction: column;
+    padding: var(--espaco-md);
+    color: var(--cor-texto);
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-left: 6px solid var(--cor-destaque);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.category-card:hover {
+    color: var(--cor-texto);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(15, 42, 68, 0.14);
+}
+
+.category-card__title {
+    font-size: 1.4rem;
+}
+
+.category-card__text {
+    flex: 1;
+    color: var(--cor-texto-suave);
+}
+
+.category-card__link {
+    font-weight: 600;
+    color: var(--cor-primaria);
+}
+
+/* ---------- Cabeçalho de uma categoria ---------- */
+.category-header {
+    margin-bottom: var(--espaco-md);
+    padding: var(--espaco-md);
+    color: #fff;
+    background: linear-gradient(135deg, var(--cor-primaria-clara), var(--cor-primaria-escura));
+    border-left: 6px solid var(--cor-destaque);
+    border-radius: var(--raio);
+}
+
+.category-header__label {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #ff8fa0;
+}
+
+.category-header__title {
+    margin: 0;
+    font-size: 2rem;
+    color: #fff;
+}
+
+.category-header__text {
+    margin: 0.3rem 0 0;
+    color: #dbeafe;
+}
+
+.category-header__count {
+    margin: 0.5rem 0 0;
+    font-size: 0.9rem;
+    color: #dbeafe;
+}
+
+@media (min-width: 768px) {
+    .category-header {
+        padding: var(--espaco-lg);
+    }
+
+    .category-header__title {
+        font-size: 2.8rem;
+    }
+}

@@ -30,6 +30,7 @@ require_once __DIR__ . '/../app/controllers/JournalistController.php';
 require_once __DIR__ . '/../app/controllers/PublicController.php';
 require_once __DIR__ . '/../app/controllers/HomeController.php';
 require_once __DIR__ . '/../app/controllers/ArticleController.php';
+require_once __DIR__ . '/../app/controllers/CategoryController.php';
 
 // Criar o Router
 $router = new Router();
@@ -38,6 +39,8 @@ $router = new Router();
 $router->get('/', [HomeController::class, 'index']);
 $router->get('/noticias', [ArticleController::class, 'index']);
 $router->get('/noticias/ver', [ArticleController::class, 'show']);
+$router->get('/categorias', [CategoryController::class, 'index']);
+$router->get('/categorias/ver', [CategoryController::class, 'show']);
 
 // Rotas de autenticação
 $router->get('/login', [AuthController::class, 'showLogin']);
