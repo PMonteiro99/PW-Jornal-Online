@@ -1925,3 +1925,52 @@ a.action-list__item:hover {
         font-size: 2.8rem;
     }
 }
+
+/* =========================================================
+   8. SOBRE NÓS — apresentação do projeto e da equipa
+   ========================================================= */
+
+.info-box {
+    max-width: 760px;
+    margin-bottom: var(--espaco-lg);
+    padding: var(--espaco-md);
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra);
+}
+
+.team-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--espaco-md);
+}
+
+@media (min-width: 768px) {
+    .team-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.team-card {
+    padding: var(--espaco-md);
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-top: 4px solid var(--cor-destaque);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra);
+}
+
+.team-card__name {
+    font-size: 1.3rem;
+}
+
+.team-card__role {
+    font-weight: 600;
+    color: var(--cor-primaria);
+}
+
+.team-card__text {
+    margin: 0;
+    color: var(--cor-texto-suave);
+}
