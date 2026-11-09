@@ -45,8 +45,8 @@ function menu_class(bool $ativo): string
 
                 <a href="<?= url('/') ?>" class="brand">Jornal<span>Online</span></a>
 
-                <!-- Barra de pesquisa (texto livre): GET /articles?q=... -->
-                <form class="search-form" action="<?= url('articles') ?>" method="GET" role="search">
+                <!-- Barra de pesquisa (texto livre): GET /noticias?q=... -->
+                <form class="search-form" action="<?= url('noticias') ?>" method="GET" role="search">
                     <label for="pesquisa-q" class="sr-only">Pesquisar notícias</label>
 
                     <input type="search"
@@ -73,18 +73,18 @@ function menu_class(bool $ativo): string
 
                     <li><a href="<?= url('/') ?>" class="<?= menu_class(is_current('/')) ?>">Início</a></li>
 
-                    <li><a href="<?= url('articles') ?>" class="<?= menu_class(is_current('articles', true)) ?>">Notícias</a></li>
+                    <li><a href="<?= url('noticias') ?>" class="<?= menu_class(is_current('noticias', true)) ?>">Notícias</a></li>
 
                     <?php foreach ($categories as $categoria): ?>
                         <li>
-                            <a href="<?= url('categories/' . $categoria->getId()) ?>"
-                               class="<?= menu_class(is_current('categories/' . $categoria->getId())) ?>">
+                            <a href="<?= category_url($categoria->getId()) ?>"
+                               class="<?= menu_class(is_current_category($categoria->getId())) ?>">
                                 <?= e($categoria->getName()) ?>
                             </a>
                         </li>
                     <?php endforeach; ?>
 
-                    <li><a href="<?= url('about') ?>" class="<?= menu_class(is_current('about')) ?>">Sobre Nós</a></li>
+                    <li><a href="<?= url('sobre') ?>" class="<?= menu_class(is_current('sobre')) ?>">Sobre Nós</a></li>
 
                 </ul>
             </nav>
@@ -93,3 +93,10 @@ function menu_class(bool $ativo): string
 
         <main class="site-main" id="conteudo">
             <div class="container">
+
+            
+            <?php if (!empty($loadError)): ?>
+                <div class="alert alert--error" role="alert">
+                    Não foi possível carregar os dados neste momento. Tente novamente dentro de instantes.
+                </div>
+            <?php endif; ?>

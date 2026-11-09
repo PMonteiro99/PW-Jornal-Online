@@ -27,9 +27,17 @@ require_once __DIR__ . '/../app/controllers/AuthController.php';
 require_once __DIR__ . '/../app/controllers/AdminController.php';
 require_once __DIR__ . '/../app/controllers/AdminJournalistController.php';
 require_once __DIR__ . '/../app/controllers/JournalistController.php';
+require_once __DIR__ . '/../app/controllers/PublicController.php';
+require_once __DIR__ . '/../app/controllers/HomeController.php';
+require_once __DIR__ . '/../app/controllers/ArticleController.php';
 
 // Criar o Router
 $router = new Router();
+
+// Rotas públicas (leitores)
+$router->get('/', [HomeController::class, 'index']);
+$router->get('/noticias', [ArticleController::class, 'index']);
+$router->get('/noticias/ver', [ArticleController::class, 'show']);
 
 // Rotas de autenticação
 $router->get('/login', [AuthController::class, 'showLogin']);
