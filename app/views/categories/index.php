@@ -1,6 +1,6 @@
 <?php
 /*
- * Categorias.
+ * Categorias (Bootstrap).
  *  - Sem $selectedCategory: mostra todas as categorias, cada uma com a sua descrição.
  *  - Com $selectedCategory: mostra as notícias dessa categoria (paginadas).
  *
@@ -22,27 +22,32 @@ require __DIR__ . '/../layouts/header.php';
 <?php if ($selectedCategory === null): ?>
 
     <!-- Todas as categorias -->
-    <header class="search-header">
+    <header class="page-header">
         <h1>Categorias</h1>
-        <p>Escolha um tema para ver as notícias.</p>
+        <p class="text-body-secondary mb-0">Escolha um tema para ver as notícias.</p>
     </header>
 
     <?php if (empty($categories)): ?>
 
-        <section class="empty-state">
-            <h2>Ainda não há categorias</h2>
-            <p>Volte em breve.</p>
+        <section class="alert alert-light border text-center py-5">
+            <h2 class="h4">Ainda não há categorias</h2>
+            <p class="mb-0">Volte em breve.</p>
         </section>
 
     <?php else: ?>
 
-        <div class="category-grid">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
             <?php foreach ($categories as $categoria): ?>
-                <a class="category-card" href="<?= category_url($categoria->getId()) ?>">
-                    <h2 class="category-card__title"><?= e($categoria->getName()) ?></h2>
-                    <p class="category-card__text"><?= e($categoria->getDescription()) ?></p>
-                    <span class="category-card__link">Ver notícias &rarr;</span>
-                </a>
+                <div class="col">
+                    <a class="card h-100 shadow-sm card-hover text-decoration-none border-start border-danger border-4"
+                       href="<?= category_url($categoria->getId()) ?>">
+                        <div class="card-body d-flex flex-column">
+                            <h2 class="card-title h4"><?= e($categoria->getName()) ?></h2>
+                            <p class="card-text text-body-secondary flex-grow-1"><?= e($categoria->getDescription()) ?></p>
+                            <span class="fw-semibold text-primary">Ver notícias &rarr;</span>
+                        </div>
+                    </a>
+                </div>
             <?php endforeach; ?>
         </div>
 
@@ -53,21 +58,21 @@ require __DIR__ . '/../layouts/header.php';
     <!-- Notícias de uma categoria -->
     <?php $paginacao = paginate(published_only($articles ?? []), 9); ?>
 
-    <header class="category-header">
-        <p class="category-header__label">Categoria</p>
-        <h1 class="category-header__title"><?= e($selectedCategory->getName()) ?></h1>
-        <p class="category-header__text"><?= e($selectedCategory->getDescription()) ?></p>
-        <p class="category-header__count">
+    <header class="category-banner text-white rounded p-4 p-lg-5 mb-4">
+        <p class="text-uppercase fw-bold small mb-1" style="color: #ff8fa0; letter-spacing: 0.1em;">Categoria</p>
+        <h1 class="display-5 text-white mb-2"><?= e($selectedCategory->getName()) ?></h1>
+        <p class="mb-2"><?= e($selectedCategory->getDescription()) ?></p>
+        <p class="small mb-0">
             <?= $paginacao['total'] ?> <?= $paginacao['total'] === 1 ? 'notícia' : 'notícias' ?>
         </p>
     </header>
 
     <?php if ($paginacao['total'] === 0): ?>
 
-        <section class="empty-state">
-            <h2>Sem notícias nesta categoria</h2>
+        <section class="alert alert-light border text-center py-5">
+            <h2 class="h4">Sem notícias nesta categoria</h2>
             <p>Ainda não há notícias publicadas em <?= e($selectedCategory->getName()) ?>.</p>
-            <a href="<?= url('categorias') ?>" class="btn">Ver todas as categorias</a>
+            <a href="<?= url('categorias') ?>" class="btn btn-primary">Ver todas as categorias</a>
         </section>
 
     <?php else: ?>

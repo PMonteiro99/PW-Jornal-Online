@@ -1,6 +1,6 @@
 <?php
 /*
- * Lista de notícias, com pesquisa por texto e paginação.
+ * Lista de notícias, com pesquisa por texto e paginação (Bootstrap).
  *
  * Variáveis enviadas pelo Controller:
  *   $articles   (array)  objetos Article (todas, ou só as que correspondem à pesquisa)
@@ -16,10 +16,10 @@ $paginacao = paginate(published_only($articles ?? []), 9);
 $total = $paginacao['total'];
 ?>
 
-<header class="search-header">
+<header class="page-header">
     <h1><?= $query !== '' ? 'Pesquisa' : 'Notícias' ?></h1>
 
-    <p>
+    <p class="text-body-secondary mb-0">
         <?php if ($query !== ''): ?>
             <?= $total ?> <?= $total === 1 ? 'resultado' : 'resultados' ?>
             para <strong>&ldquo;<?= e($query) ?>&rdquo;</strong>
@@ -31,15 +31,15 @@ $total = $paginacao['total'];
 
 <?php if ($total === 0): ?>
 
-    <section class="empty-state">
+    <section class="alert alert-light border text-center py-5">
         <?php if ($query !== ''): ?>
-            <h2>Sem resultados</h2>
+            <h2 class="h4">Sem resultados</h2>
             <p>Não encontrámos notícias para &ldquo;<?= e($query) ?>&rdquo;. Tente outras palavras.</p>
         <?php else: ?>
-            <h2>Ainda não há notícias</h2>
+            <h2 class="h4">Ainda não há notícias</h2>
             <p>Volte em breve para ficar a par das últimas novidades.</p>
         <?php endif; ?>
-        <a href="<?= url('/') ?>" class="btn">Voltar ao início</a>
+        <a href="<?= url('/') ?>" class="btn btn-primary">Voltar ao início</a>
     </section>
 
 <?php else: ?>

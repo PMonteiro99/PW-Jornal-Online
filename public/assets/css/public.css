@@ -1,0 +1,141 @@
+/* =========================================================
+   Jornal Online — public.css
+   Pequenos ajustes ao Bootstrap 5 para o site público:
+   cores do jornal, tipos de letra e alguns detalhes.
+   (O painel de administração continua a usar o style.css.)
+   ========================================================= */
+
+:root {
+    --cor-primaria: #173b5e;
+    --cor-primaria-escura: #0f2a44;
+    --cor-primaria-clara: #285780;
+    --cor-destaque: #c8102e;
+    --fonte-titulos: Georgia, 'Times New Roman', Times, serif;
+
+    /* Cores do Bootstrap ajustadas ao jornal */
+    --bs-primary: #173b5e;
+    --bs-primary-rgb: 23, 59, 94;
+    --bs-danger: #c8102e;
+    --bs-danger-rgb: 200, 16, 46;
+    --bs-body-bg: #f8f6f1;
+    --bs-heading-color: #0f2a44;
+    --bs-link-color-rgb: 23, 59, 94;
+    --bs-link-hover-color-rgb: 200, 16, 46;
+}
+
+/* Os botões do Bootstrap guardam as cores em variáveis próprias */
+.btn-primary {
+    --bs-btn-bg: #173b5e;
+    --bs-btn-border-color: #173b5e;
+    --bs-btn-hover-bg: #285780;
+    --bs-btn-hover-border-color: #285780;
+    --bs-btn-active-bg: #0f2a44;
+    --bs-btn-active-border-color: #0f2a44;
+}
+
+.btn-danger {
+    --bs-btn-bg: #c8102e;
+    --bs-btn-border-color: #c8102e;
+    --bs-btn-hover-bg: #a30d26;
+    --bs-btn-hover-border-color: #a30d26;
+    --bs-btn-active-bg: #a30d26;
+    --bs-btn-active-border-color: #a30d26;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #173b5e;
+    --bs-btn-border-color: #173b5e;
+    --bs-btn-hover-bg: #173b5e;
+    --bs-btn-hover-border-color: #173b5e;
+    --bs-btn-active-bg: #0f2a44;
+    --bs-btn-active-border-color: #0f2a44;
+}
+
+h1, h2, h3, h4, h5,
+.navbar-brand {
+    font-family: var(--fonte-titulos);
+}
+
+/* ---------- Cabeçalho ---------- */
+.site-navbar {
+    background: var(--cor-primaria);
+    border-bottom: 4px solid var(--cor-destaque);
+}
+
+.site-navbar .navbar-brand {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.site-navbar .navbar-brand span {
+    color: #ff8fa0;
+}
+
+.site-navbar .nav-link.active {
+    font-weight: 600;
+    box-shadow: inset 0 -3px 0 var(--cor-destaque);
+}
+
+/* ---------- Rodapé ---------- */
+.site-footer {
+    color: #cbd5e1;
+    background: var(--cor-primaria-escura);
+}
+
+.site-footer a {
+    color: #fff;
+}
+
+/* ---------- Imagens ---------- */
+.img-placeholder {
+    font-family: var(--fonte-titulos);
+    color: rgba(255, 255, 255, 0.85);
+    background: linear-gradient(135deg, var(--cor-primaria-clara), var(--cor-primaria-escura));
+}
+
+.hero-img {
+    width: 100%;
+    height: 100%;
+    min-height: 240px;
+    object-fit: cover;
+}
+
+/* ---------- Cartões ---------- */
+.card-hover {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.5rem 1.25rem rgba(15, 42, 68, 0.15) !important;
+}
+
+/* ---------- Títulos de secção e de página ---------- */
+.page-header,
+.section-title {
+    padding-bottom: 0.4rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 3px solid var(--cor-destaque);
+}
+
+/* ---------- Cabeçalho de uma categoria ---------- */
+.category-banner {
+    background: linear-gradient(135deg, var(--cor-primaria-clara), var(--cor-primaria-escura));
+    border-left: 6px solid var(--cor-destaque);
+}
+
+/* ---------- Página da notícia ---------- */
+.article-wrap {
+    max-width: 760px;
+}
+
+.article-lead,
+.article-content {
+    font-family: var(--fonte-titulos);
+}
+
+.article-content {
+    font-size: 1.15rem;
+    line-height: 1.8;
+}
