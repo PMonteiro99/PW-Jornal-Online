@@ -25,7 +25,10 @@ foreach ($initialParts as $part) {
 // Ligações do menu, conforme o perfil
 $panelLinks = $isAdmin
     ? ['admin' => 'Painel', 'admin/noticias' => 'Notícias', 'admin/jornalistas' => 'Jornalistas']
-    : ['jornalista' => 'Painel'];
+    : ['jornalista' => 'Painel', 'jornalista/noticias' => 'As minhas notícias'];
+
+// Páginas iniciais: só ficam ativas na própria página (não nas subpáginas)
+$panelHomes = ['admin', 'jornalista'];
 ?>
 <!DOCTYPE html>
 <html lang="pt">
@@ -52,7 +55,7 @@ $panelLinks = $isAdmin
 
             <nav class="panel-nav" aria-label="Menu da área reservada">
                 <?php foreach ($panelLinks as $path => $label): ?>
-                    <?php $active = is_current($path) || ($path !== 'admin' && is_current($path, true)); ?>
+                    <?php $active = is_current($path) || (!in_array($path, $panelHomes, true) && is_current($path, true)); ?>
                     <a href="<?= url($path) ?>"
                        class="panel-nav__link<?= $active ? ' is-active' : '' ?>"
                        <?= $active ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>

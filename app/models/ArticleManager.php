@@ -237,7 +237,84 @@ class ArticleManager
         return $articles;
     }
 
-    // COUNT - N�mero total de not�cias
+    // READ - Consultar uma notícia pelo ID, apenas se pertencer ao autor indicado
+    // (devolve null se não existir ou se for de outro autor)
+    public function getArticleByIdForAuthor(int $id, int $authorId): ?Article
+    {
+        $sql = "SELECT * FROM articles WHERE id = ? AND author_id = ?";
+
+        $stmt = $this->connection->prepare($sql);
+        $stmt->bind_param("ii", $id, $authorId);
+        $stmt->execute();
+
+        $row = $stmt->get_result()->fetch_assoc();
+
+        $stmt->close();
+
+        if (!$row) {
+            return null;
+        }
+
+        return $this->createArticleFromRow($row);
+    }
+
+    // UPDATE - Atualizar o texto e a categoria de uma notícia do autor indicado
+    // (o autor, a imagem e a data de publicação mantêm-se; devolve false se a notícia não for do autor)
+    public function updateArticleForAuthor(
+        int $id,
+        int $authorId,
+        string $title,
+        string $summary,
+        string $content,
+        int $categoryId
+    ): bool {
+
+        if ($this->getArticleByIdForAuthor($id, $authorId) === null) {
+            return false;
+        }
+
+        $sql = "UPDATE articles
+                SET title = ?,
+                    summary = ?,
+                    content = ?,
+                    category_id = ?
+                WHERE id = ? AND author_id = ?";
+
+        $stmt = $this->connection->prepare($sql);
+
+        $stmt->bind_param(
+            "sssiii",
+            $title,
+            $summary,
+            $content,
+            $categoryId,
+            $id,
+            $authorId
+        );
+
+        $stmt->execute();
+        $stmt->close();
+
+        return true;
+    }
+
+    // DELETE - Eliminar uma notícia, apenas se pertencer ao autor indicado
+    public function deleteArticleForAuthor(int $id, int $authorId): bool
+    {
+        $sql = "DELETE FROM articles WHERE id = ? AND author_id = ?";
+
+        $stmt = $this->connection->prepare($sql);
+        $stmt->bind_param("ii", $id, $authorId);
+        $stmt->execute();
+
+        $deleted = $stmt->affected_rows > 0;
+
+        $stmt->close();
+
+        return $deleted;
+    }
+
+    // COUNT - Número total de notícias
     public function countArticles(): int
     {
         $result = $this->connection->query("SELECT COUNT(*) FROM articles");

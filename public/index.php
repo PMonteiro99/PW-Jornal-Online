@@ -62,6 +62,12 @@ $router->post('/admin/jornalistas/eliminar', [AdminJournalistController::class, 
 
 // Rotas dos jornalistas
 $router->get('/jornalista', [JournalistController::class, 'dashboard']);
+$router->get('/jornalista/noticias', [JournalistController::class, 'articles']);
+$router->get('/jornalista/noticias/criar', [JournalistController::class, 'create']);
+$router->post('/jornalista/noticias/criar', [JournalistController::class, 'store']);
+$router->get('/jornalista/noticias/editar', [JournalistController::class, 'edit']);
+$router->post('/jornalista/noticias/editar', [JournalistController::class, 'update']);
+$router->post('/jornalista/noticias/eliminar', [JournalistController::class, 'delete']);
 
 // Executar o Router
 $router->dispatch();

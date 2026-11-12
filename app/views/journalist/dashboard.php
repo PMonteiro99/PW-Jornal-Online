@@ -7,6 +7,7 @@ $pageTitle = 'Área do Jornalista';
 require __DIR__ . '/../layouts/panel-header.php';
 
 $firstName = explode(' ', trim($_SESSION['user_name'] ?? ''))[0];
+$articleCount = $articleCount ?? null;
 ?>
 
 <header class="page-head">
@@ -22,10 +23,23 @@ $firstName = explode(' ', trim($_SESSION['user_name'] ?? ''))[0];
 <section class="panel-card">
     <header class="panel-card__head">
         <h2 class="panel-card__title">As minhas notícias</h2>
-        <span class="badge">Brevemente</span>
+        <a href="<?= url('jornalista/noticias') ?>" class="panel-card__action">Ver todas</a>
     </header>
 
-    <p class="panel-card__empty">Aqui poderás gerir e publicar as tuas notícias.</p>
+    <p class="panel-card__empty">
+        <?php if ($articleCount === null): ?>
+            Gere e publica as tuas notícias.
+        <?php elseif ($articleCount === 0): ?>
+            Ainda não escreveste notícias.
+        <?php else: ?>
+            Tens <strong><?= $articleCount ?></strong> <?= $articleCount === 1 ? 'notícia' : 'notícias' ?>.
+        <?php endif; ?>
+    </p>
+
+    <div class="form-actions">
+        <a href="<?= url('jornalista/noticias') ?>" class="btn btn--ghost">Gerir notícias</a>
+        <a href="<?= url('jornalista/noticias/criar') ?>" class="btn">+ Nova notícia</a>
+    </div>
 </section>
 
 <?php require __DIR__ . '/../layouts/panel-footer.php'; ?>
