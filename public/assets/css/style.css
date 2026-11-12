@@ -1974,3 +1974,198 @@ a.action-list__item:hover {
     margin: 0;
     color: var(--cor-texto-suave);
 }
+
+/* =========================================================
+   8. ESTADOS EDITORIAIS E JANELA DE CONFIRMAÇÃO
+   ========================================================= */
+
+/* Etiqueta de notícia rejeitada */
+.badge--danger {
+    color: var(--cor-erro);
+    background: var(--cor-erro-fundo);
+}
+
+/* Janela de confirmação (criada por script.js para os formulários com data-confirm) */
+.confirm-dialog {
+    width: calc(100% - 2rem);
+    max-width: 480px;
+    max-height: calc(100% - 2rem);
+    margin: auto;
+    padding: 0;
+    overflow: visible;
+    color: var(--cor-texto);
+    background: transparent;
+    border: 0;
+}
+
+/* Alternativa para navegadores sem <dialog> */
+div.confirm-dialog {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    padding: 1rem;
+    background: rgba(15, 42, 68, 0.55);
+}
+
+div.confirm-dialog.is-open {
+    display: grid;
+    place-items: center;
+}
+
+.confirm-dialog::backdrop {
+    background: rgba(15, 42, 68, 0.55);
+    backdrop-filter: blur(2px);
+}
+
+.confirm-dialog__box {
+    position: relative;
+    padding: 1.75rem 1.5rem 1.5rem;
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-top: 4px solid var(--cor-destaque);
+    border-radius: var(--raio-grande);
+    box-shadow: var(--sombra-elevada);
+}
+
+.confirm-dialog[open] .confirm-dialog__box,
+div.confirm-dialog.is-open .confirm-dialog__box {
+    animation: confirm-dialog-in 0.18s ease-out;
+}
+
+@keyframes confirm-dialog-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .confirm-dialog[open] .confirm-dialog__box,
+    div.confirm-dialog.is-open .confirm-dialog__box {
+        animation: none;
+    }
+}
+
+.confirm-dialog__close {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--cor-texto-suave);
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background var(--transicao), color var(--transicao);
+}
+
+.confirm-dialog__close:hover {
+    color: var(--cor-primaria-escura);
+    background: rgba(23, 59, 94, 0.08);
+}
+
+.confirm-dialog__close:focus-visible,
+.confirm-dialog__actions .btn:focus-visible {
+    outline: 3px solid rgba(40, 87, 128, 0.45);
+    outline-offset: 2px;
+}
+
+.confirm-dialog__head {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+    padding-right: 2rem;
+}
+
+.confirm-dialog__icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--cor-destaque);
+    background: rgba(200, 16, 46, 0.08);
+    border-radius: 50%;
+}
+
+.confirm-dialog__icon svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.confirm-dialog__title {
+    margin: 0;
+    font-size: 1.35rem;
+}
+
+/* Nome do elemento afetado (ex.: título da notícia) */
+.confirm-dialog__item {
+    margin: 0 0 0.85rem;
+    padding: 0.75rem 1rem;
+    font-family: var(--fonte-titulos);
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--cor-primaria-escura);
+    overflow-wrap: anywhere;
+    background: var(--cor-fundo);
+    border-left: 3px solid var(--cor-primaria);
+    border-radius: var(--raio);
+}
+
+.confirm-dialog__text {
+    margin: 0;
+    color: var(--cor-texto-suave);
+}
+
+.confirm-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--cor-borda);
+}
+
+/* Impedir o deslocamento da página por trás da janela */
+body.has-dialog {
+    overflow: hidden;
+}
+
+/* Telemóvel: botões a toda a largura, com a ação principal em cima */
+@media (max-width: 479px) {
+    .confirm-dialog__box {
+        padding: 1.5rem 1.15rem 1.15rem;
+    }
+
+    .confirm-dialog__title {
+        font-size: 1.2rem;
+    }
+
+    .confirm-dialog__actions {
+        flex-direction: column-reverse;
+    }
+
+    .confirm-dialog__actions .btn {
+        width: 100%;
+        padding-block: 0.75rem;
+    }
+}

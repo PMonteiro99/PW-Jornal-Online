@@ -89,12 +89,29 @@ function format_date(?string $data, bool $comHora = false): string
     return $comHora ? $texto . ', ' . date('H:i', $momento) : $texto;
 }
 
-// Uma notícia só é visível se não tiver data de publicação ou se essa data já passou
+// Uma notícia só é visível se tiver sido aprovada (estado 'published')
+// e não tiver data de publicação ou essa data já tiver passado
 function is_published(Article $artigo): bool
 {
+    if ($artigo->getStatus() !== Article::STATUS_PUBLISHED) {
+        return false;
+    }
+
     $data = $artigo->getPublishedAt();
 
     return $data === null || strtotime($data) <= time();
+}
+
+// Etiqueta (HTML) com o estado editorial de uma notícia: Pendente, Rejeitada, Publicada ou Agendada
+function article_status_badge(Article $artigo): string
+{
+    $estado = match ($artigo->getStatus()) {
+        Article::STATUS_PENDING => ['warning', 'Pendente'],
+        Article::STATUS_REJECTED => ['danger', 'Rejeitada'],
+        default => is_published($artigo) ? ['success', 'Publicada'] : ['warning', 'Agendada'],
+    };
+
+    return '<span class="badge badge--' . $estado[0] . '">' . e($estado[1]) . '</span>';
 }
 
 // Filtra uma lista de notícias, ficando só com as já publicadas

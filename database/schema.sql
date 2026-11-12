@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS articles (
     image VARCHAR(255) DEFAULT NULL,
     category_id INT NOT NULL,
     author_id INT NOT NULL,
+    -- Estado editorial: pending (a aguardar aprovacao), published (aprovada e publica), rejected (rejeitada)
+    status ENUM('pending', 'published', 'rejected') NOT NULL DEFAULT 'pending',
     published_at DATETIME DEFAULT NULL,
 
     CONSTRAINT fk_article_category

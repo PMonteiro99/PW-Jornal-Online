@@ -10,6 +10,9 @@ class JournalistController extends Controller
     private const SUMMARY_MAX = 500;
     private const SUMMARY_AUTO = 200;
 
+    // Mensagem para quando o jornalista tenta alterar uma notícia já publicada.
+    private const PUBLISHED_LOCKED = 'As notícias publicadas já não podem ser alteradas. Contacta um administrador se for necessária uma correção.';
+
     /**
      * Apresenta o painel do jornalista.
      */
@@ -18,17 +21,27 @@ class JournalistController extends Controller
         // Apenas jornalistas podem aceder
         $this->requireRole('journalist');
 
-        $articleCount = null;
+        // Número de notícias do jornalista por estado (null se a base de dados falhar)
+        $statusCounts = null;
 
         try {
-            $articleCount = count((new ArticleManager())->filterByAuthor($this->authorId()));
+            $statusCounts = [
+                Article::STATUS_PENDING => 0,
+                Article::STATUS_PUBLISHED => 0,
+                Article::STATUS_REJECTED => 0
+            ];
+
+            foreach ((new ArticleManager())->filterByAuthor($this->authorId()) as $article) {
+                $statusCounts[$article->getStatus()]++;
+            }
         } catch (Throwable $e) {
             error_log($e->getMessage());
+            $statusCounts = null;
         }
 
         // Carregar o dashboard
         $this->view('journalist/dashboard', [
-            'articleCount' => $articleCount
+            'statusCounts' => $statusCounts
         ]);
     }
 
@@ -93,7 +106,8 @@ class JournalistController extends Controller
                 return;
             }
 
-            // A notícia fica publicada de imediato; o autor é sempre o utilizador autenticado.
+            // A notícia fica pendente até um administrador a aprovar (só então recebe a data de publicação).
+            // O autor é sempre o utilizador autenticado.
             $article = (new ArticleManager())->createArticle(
                 $data['title'],
                 $this->summaryFor($data),
@@ -101,7 +115,8 @@ class JournalistController extends Controller
                 null,
                 (int) $data['category'],
                 $this->authorId(),
-                date('Y-m-d H:i:s')
+                null,
+                Article::STATUS_PENDING
             );
         } catch (Throwable $e) {
             error_log($e->getMessage());
@@ -109,7 +124,7 @@ class JournalistController extends Controller
             return;
         }
 
-        $this->flash('success', 'A notícia «' . $article->getTitle() . '» foi criada com sucesso.');
+        $this->flash('success', 'A notícia «' . $article->getTitle() . '» foi submetida e aguarda aprovação de um administrador.');
         $this->redirect('/jornalista/noticias');
     }
 
@@ -141,12 +156,17 @@ class JournalistController extends Controller
             $this->redirect('/jornalista/noticias');
         }
 
+        if (!$article->isEditableByAuthor()) {
+            $this->flash('error', self::PUBLISHED_LOCKED);
+            $this->redirect('/jornalista/noticias');
+        }
+
         $this->showForm($article->getId(), [
             'title' => $article->getTitle(),
             'summary' => $article->getSummary(),
             'content' => $article->getContent(),
             'category' => (string) $article->getCategoryId()
-        ]);
+        ], [], null, $article->getStatus());
     }
 
     /**
@@ -173,20 +193,28 @@ class JournalistController extends Controller
         try {
             $articleManager = new ArticleManager();
 
-            // Verificar a propriedade antes de validar ou mostrar o formulário de novo.
-            if ($articleManager->getArticleByIdForAuthor($id, $this->authorId()) === null) {
+            // Verificar a propriedade e o estado antes de validar ou mostrar o formulário de novo.
+            $article = $articleManager->getArticleByIdForAuthor($id, $this->authorId());
+
+            if ($article === null) {
                 $this->flash('error', 'A notícia não existe ou não te pertence.');
+                $this->redirect('/jornalista/noticias');
+            }
+
+            if (!$article->isEditableByAuthor()) {
+                $this->flash('error', self::PUBLISHED_LOCKED);
                 $this->redirect('/jornalista/noticias');
             }
 
             $errors = $this->validate($data);
 
             if (!empty($errors)) {
-                $this->showForm($id, $data, $errors);
+                $this->showForm($id, $data, $errors, null, $article->getStatus());
                 return;
             }
 
-            // A consulta inclui "AND author_id = ?": nunca altera notícias de outro autor.
+            // A consulta inclui "AND author_id = ?" e só altera notícias pendentes ou rejeitadas;
+            // a notícia volta a ficar pendente até nova aprovação.
             $updated = $articleManager->updateArticleForAuthor(
                 $id,
                 $this->authorId(),
@@ -202,9 +230,9 @@ class JournalistController extends Controller
         }
 
         if ($updated) {
-            $this->flash('success', 'A notícia «' . $data['title'] . '» foi atualizada.');
+            $this->flash('success', 'A notícia «' . $data['title'] . '» foi atualizada e aguarda aprovação de um administrador.');
         } else {
-            $this->flash('error', 'A notícia não existe ou não te pertence.');
+            $this->flash('error', 'Não foi possível guardar: a notícia não existe, não te pertence ou já foi publicada.');
         }
 
         $this->redirect('/jornalista/noticias');
@@ -235,6 +263,8 @@ class JournalistController extends Controller
 
             if ($article === null) {
                 $this->flash('error', 'A notícia não existe ou não te pertence.');
+            } elseif (!$article->isEditableByAuthor()) {
+                $this->flash('error', 'As notícias publicadas só podem ser eliminadas por um administrador.');
             } elseif ($articleManager->deleteArticleForAuthor($id, $this->authorId())) {
                 $this->flash('success', 'A notícia «' . $article->getTitle() . '» foi eliminada.');
             } else {
@@ -324,8 +354,13 @@ class JournalistController extends Controller
     /**
      * Apresenta o formulário de criação ($id = null) ou de edição.
      */
-    private function showForm(?int $id, array $old = [], array $errors = [], ?string $error = null): void
-    {
+    private function showForm(
+        ?int $id,
+        array $old = [],
+        array $errors = [],
+        ?string $error = null,
+        ?string $status = null
+    ): void {
         $categories = [];
 
         try {
@@ -337,6 +372,7 @@ class JournalistController extends Controller
 
         $this->view('journalist/articles/form', [
             'articleId' => $id,
+            'status' => $status,
             'old' => $old,
             'errors' => $errors,
             'error' => $error,

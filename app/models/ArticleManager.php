@@ -20,24 +20,26 @@ class ArticleManager
         ?string $image,
         int $categoryId,
         int $authorId,
-        ?string $publishedAt
+        ?string $publishedAt,
+        string $status = Article::STATUS_PENDING
     ): Article {
 
         $sql = "INSERT INTO articles
-                (title, summary, content, image, category_id, author_id, published_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?)";
+                (title, summary, content, image, category_id, author_id, published_at, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
         $stmt = $this->connection->prepare($sql);
 
         $stmt->bind_param(
-            "ssssiis",
+            "ssssiiss",
             $title,
             $summary,
             $content,
             $image,
             $categoryId,
             $authorId,
-            $publishedAt
+            $publishedAt,
+            $status
         );
 
         $stmt->execute();
@@ -54,7 +56,8 @@ class ArticleManager
             $image,
             $categoryId,
             $authorId,
-            $publishedAt
+            $publishedAt,
+            $status
         );
     }
 
@@ -258,8 +261,9 @@ class ArticleManager
         return $this->createArticleFromRow($row);
     }
 
-    // UPDATE - Atualizar o texto e a categoria de uma notícia do autor indicado
-    // (o autor, a imagem e a data de publicação mantêm-se; devolve false se a notícia não for do autor)
+    // UPDATE - Atualizar o texto e a categoria de uma notícia pendente ou rejeitada do autor indicado.
+    // A notícia volta a ficar pendente (precisa de nova aprovação). O autor, a imagem e a data mantêm-se.
+    // Devolve false se a notícia não for do autor ou se já estiver publicada.
     public function updateArticleForAuthor(
         int $id,
         int $authorId,
@@ -269,7 +273,9 @@ class ArticleManager
         int $categoryId
     ): bool {
 
-        if ($this->getArticleByIdForAuthor($id, $authorId) === null) {
+        $article = $this->getArticleByIdForAuthor($id, $authorId);
+
+        if ($article === null || !$article->isEditableByAuthor()) {
             return false;
         }
 
@@ -277,8 +283,9 @@ class ArticleManager
                 SET title = ?,
                     summary = ?,
                     content = ?,
-                    category_id = ?
-                WHERE id = ? AND author_id = ?";
+                    category_id = ?,
+                    status = 'pending'
+                WHERE id = ? AND author_id = ? AND status IN ('pending', 'rejected')";
 
         $stmt = $this->connection->prepare($sql);
 
@@ -298,10 +305,12 @@ class ArticleManager
         return true;
     }
 
-    // DELETE - Eliminar uma notícia, apenas se pertencer ao autor indicado
+    // DELETE - Eliminar uma notícia pendente ou rejeitada, apenas se pertencer ao autor indicado
+    // (as notícias publicadas só podem ser eliminadas pelo administrador)
     public function deleteArticleForAuthor(int $id, int $authorId): bool
     {
-        $sql = "DELETE FROM articles WHERE id = ? AND author_id = ?";
+        $sql = "DELETE FROM articles
+                WHERE id = ? AND author_id = ? AND status IN ('pending', 'rejected')";
 
         $stmt = $this->connection->prepare($sql);
         $stmt->bind_param("ii", $id, $authorId);
@@ -312,6 +321,146 @@ class ArticleManager
         $stmt->close();
 
         return $deleted;
+    }
+
+    // ------------------------------------------------------------------
+    // Site público: apenas notícias com estado 'published'
+    // ------------------------------------------------------------------
+
+    // READ - Notícias publicadas
+    public function getPublishedArticles(): array
+    {
+        return $this->fetchArticles(
+            "SELECT * FROM articles WHERE status = 'published' ORDER BY id DESC"
+        );
+    }
+
+    // READ - Uma notícia publicada pelo ID (null se não existir ou não estiver publicada)
+    public function getPublishedArticleById(int $id): ?Article
+    {
+        $articles = $this->fetchArticles(
+            "SELECT * FROM articles WHERE id = ? AND status = 'published'",
+            "i",
+            [$id]
+        );
+
+        return $articles[0] ?? null;
+    }
+
+    // SEARCH - Pesquisar nas notícias publicadas
+    public function searchPublishedArticles(string $search): array
+    {
+        $searchTerm = "%" . $search . "%";
+
+        return $this->fetchArticles(
+            "SELECT * FROM articles
+             WHERE status = 'published' AND (title LIKE ? OR content LIKE ?)
+             ORDER BY id DESC",
+            "ss",
+            [$searchTerm, $searchTerm]
+        );
+    }
+
+    // FILTER - Notícias publicadas de uma categoria
+    public function filterPublishedByCategory(int $categoryId): array
+    {
+        return $this->fetchArticles(
+            "SELECT * FROM articles
+             WHERE status = 'published' AND category_id = ?
+             ORDER BY id DESC",
+            "i",
+            [$categoryId]
+        );
+    }
+
+    // ------------------------------------------------------------------
+    // Moderação (administrador)
+    // ------------------------------------------------------------------
+
+    // READ - Notícias com um determinado estado (as mais antigas primeiro)
+    public function getArticlesByStatus(string $status): array
+    {
+        return $this->fetchArticles(
+            "SELECT * FROM articles WHERE status = ? ORDER BY id ASC",
+            "s",
+            [$status]
+        );
+    }
+
+    // COUNT - Número de notícias com um determinado estado
+    public function countByStatus(string $status): int
+    {
+        $stmt = $this->connection->prepare("SELECT COUNT(*) FROM articles WHERE status = ?");
+        $stmt->bind_param("s", $status);
+        $stmt->execute();
+
+        $total = (int) $stmt->get_result()->fetch_row()[0];
+
+        $stmt->close();
+
+        return $total;
+    }
+
+    // UPDATE - Aprovar uma notícia pendente: fica publicada com a data indicada
+    // (devolve false se a notícia não existir ou já não estiver pendente)
+    public function approveArticle(int $id, string $publishedAt): bool
+    {
+        $sql = "UPDATE articles
+                SET status = 'published', published_at = ?
+                WHERE id = ? AND status = 'pending'";
+
+        $stmt = $this->connection->prepare($sql);
+        $stmt->bind_param("si", $publishedAt, $id);
+        $stmt->execute();
+
+        $changed = $stmt->affected_rows > 0;
+
+        $stmt->close();
+
+        return $changed;
+    }
+
+    // UPDATE - Rejeitar uma notícia pendente (não fica pública)
+    // (devolve false se a notícia não existir ou já não estiver pendente)
+    public function rejectArticle(int $id): bool
+    {
+        $sql = "UPDATE articles
+                SET status = 'rejected'
+                WHERE id = ? AND status = 'pending'";
+
+        $stmt = $this->connection->prepare($sql);
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+
+        $changed = $stmt->affected_rows > 0;
+
+        $stmt->close();
+
+        return $changed;
+    }
+
+    // Executa uma consulta preparada e devolve a lista de objetos Article
+    private function fetchArticles(string $sql, string $types = "", array $params = []): array
+    {
+        $stmt = $this->connection->prepare($sql);
+
+        if ($types !== "") {
+            $stmt->bind_param($types, ...$params);
+        }
+
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+
+        $articles = [];
+
+        while ($row = $result->fetch_assoc()) {
+            $articles[] = $this->createArticleFromRow($row);
+        }
+
+        $stmt->close();
+
+        return $articles;
     }
 
     // COUNT - Número total de notícias
@@ -333,7 +482,8 @@ class ArticleManager
             $row['image'],
             (int) $row['category_id'],
             (int) $row['author_id'],
-            $row['published_at']
+            $row['published_at'],
+            $row['status'] ?? Article::STATUS_PENDING
         );
     }
 }

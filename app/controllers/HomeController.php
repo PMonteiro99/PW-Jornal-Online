@@ -9,7 +9,7 @@ class HomeController extends PublicController
      */
     public function index(): void
     {
-        $articles = $this->load(fn() => (new ArticleManager())->getAllArticles());
+        $articles = $this->load(fn() => (new ArticleManager())->getPublishedArticles());
 
         $this->render('home/index', [
             'articles' => $articles

@@ -3,7 +3,7 @@
  * Painel de administração.
  *
  * Variáveis enviadas pelo Controller:
- *   $stats      (array|null)  ['articles' => int, 'journalists' => int, 'categories' => int]
+ *   $stats      (array|null)  ['pending' => int, 'articles' => int, 'journalists' => int, 'categories' => int]
  *   $latest     (array)       objetos Article mais recentes
  *   $categories (array)       objetos Category
  *   $authors    (array)       nomes dos utilizadores, no formato [id => nome]
@@ -17,7 +17,8 @@ $latest = $latest ?? [];
 $firstName = explode(' ', trim($_SESSION['user_name'] ?? ''))[0];
 
 $statCards = [
-    'articles' => ['label' => 'Notícias', 'hint' => 'publicadas e agendadas', 'link' => 'admin/noticias', 'icon' => 'M4 5h12v14H6a2 2 0 0 1-2-2V5Zm12 4h4v8a2 2 0 0 1-2 2h-2M7 9h6M7 12h6M7 15h4'],
+    'pending' => ['label' => 'Pendentes', 'hint' => 'notícias a aguardar aprovação', 'link' => 'admin/noticias/pendentes', 'icon' => 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z'],
+    'articles' => ['label' => 'Notícias', 'hint' => 'todos os estados', 'link' => 'admin/noticias', 'icon' => 'M4 5h12v14H6a2 2 0 0 1-2-2V5Zm12 4h4v8a2 2 0 0 1-2 2h-2M7 9h6M7 12h6M7 15h4'],
     'journalists' => ['label' => 'Jornalistas', 'hint' => 'contas da equipa editorial', 'link' => 'admin/jornalistas', 'icon' => 'M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM21 19v-1a4 4 0 0 0-3-3.87M15.5 4.13a3 3 0 0 1 0 5.74'],
     'categories' => ['label' => 'Categorias', 'hint' => 'secções do jornal', 'link' => null, 'icon' => 'M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z'],
 ];
@@ -86,11 +87,7 @@ $statCards = [
                             </p>
                         </div>
 
-                        <?php if (is_published($article)): ?>
-                            <span class="badge badge--success">Publicada</span>
-                        <?php else: ?>
-                            <span class="badge badge--warning">Agendada</span>
-                        <?php endif; ?>
+                        <?= article_status_badge($article) ?>
                     </li>
                 <?php endforeach; ?>
             </ul>
@@ -103,6 +100,15 @@ $statCards = [
         </header>
 
         <ul class="action-list">
+            <li>
+                <a href="<?= url('admin/noticias/pendentes') ?>" class="action-list__item">
+                    <span>
+                        <strong>Aprovar notícias</strong>
+                        <small>Lê as notícias submetidas e decide se são publicadas ou rejeitadas.</small>
+                    </span>
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
+            </li>
             <li>
                 <a href="<?= url('admin/noticias') ?>" class="action-list__item">
                     <span>

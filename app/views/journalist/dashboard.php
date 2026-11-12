@@ -7,7 +7,8 @@ $pageTitle = 'Área do Jornalista';
 require __DIR__ . '/../layouts/panel-header.php';
 
 $firstName = explode(' ', trim($_SESSION['user_name'] ?? ''))[0];
-$articleCount = $articleCount ?? null;
+$statusCounts = $statusCounts ?? null;
+$articleCount = $statusCounts === null ? null : array_sum($statusCounts);
 ?>
 
 <header class="page-head">
@@ -32,7 +33,10 @@ $articleCount = $articleCount ?? null;
         <?php elseif ($articleCount === 0): ?>
             Ainda não escreveste notícias.
         <?php else: ?>
-            Tens <strong><?= $articleCount ?></strong> <?= $articleCount === 1 ? 'notícia' : 'notícias' ?>.
+            Tens <strong><?= $articleCount ?></strong> <?= $articleCount === 1 ? 'notícia' : 'notícias' ?>:
+            <?= (int) $statusCounts[Article::STATUS_PUBLISHED] ?> publicada<?= $statusCounts[Article::STATUS_PUBLISHED] === 1 ? '' : 's' ?>,
+            <?= (int) $statusCounts[Article::STATUS_PENDING] ?> pendente<?= $statusCounts[Article::STATUS_PENDING] === 1 ? '' : 's' ?>
+            e <?= (int) $statusCounts[Article::STATUS_REJECTED] ?> rejeitada<?= $statusCounts[Article::STATUS_REJECTED] === 1 ? '' : 's' ?>.
         <?php endif; ?>
     </p>
 

@@ -15,8 +15,8 @@ class ArticleController extends PublicController
             $manager = new ArticleManager();
 
             return $query === ''
-                ? $manager->getAllArticles()
-                : $manager->searchArticles($query);
+                ? $manager->getPublishedArticles()
+                : $manager->searchPublishedArticles($query);
         });
 
         $this->render('articles/index', [
@@ -37,13 +37,13 @@ class ArticleController extends PublicController
         $authors = [];
 
         if ($id !== null) {
-            $article = $this->load(fn() => (new ArticleManager())->getArticleById($id), null);
+            $article = $this->load(fn() => (new ArticleManager())->getPublishedArticleById($id), null);
         }
 
         if ($article !== null) {
             // Outras notícias da mesma categoria
             $related = $this->load(function () use ($article) {
-                $others = (new ArticleManager())->filterByCategory($article->getCategoryId());
+                $others = (new ArticleManager())->filterPublishedByCategory($article->getCategoryId());
 
                 return array_values(array_filter(
                     $others,

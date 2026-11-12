@@ -35,13 +35,19 @@ $action = $isEdit ? 'jornalista/noticias/editar' : 'jornalista/noticias/criar';
         <h1 class="page-head__title"><?= e($pageTitle) ?></h1>
         <p class="page-head__text">
             <?= $isEdit
-                ? 'Altera o título, o texto ou a categoria da notícia. A data de publicação mantém-se.'
-                : 'A notícia é publicada assim que a guardares.' ?>
+                ? 'Altera o título, o texto ou a categoria da notícia. Ao guardar, a notícia volta a aguardar aprovação.'
+                : 'Depois de submetida, a notícia fica pendente até ser aprovada por um administrador.' ?>
         </p>
     </div>
 </header>
 
 <section class="panel-card form-card">
+
+    <?php if (($status ?? null) === Article::STATUS_REJECTED): ?>
+        <div class="alert alert--warning" role="status">
+            Esta notícia foi rejeitada por um administrador. Revê o conteúdo e guarda para a voltares a submeter.
+        </div>
+    <?php endif; ?>
 
     <?php if (!empty($error)): ?>
         <div class="alert alert--error" role="alert"><?= e($error) ?></div>
@@ -116,7 +122,7 @@ $action = $isEdit ? 'jornalista/noticias/editar' : 'jornalista/noticias/criar';
 
         <div class="form-actions">
             <a href="<?= url('jornalista/noticias') ?>" class="btn btn--ghost">Cancelar</a>
-            <button type="submit" class="btn"><?= $isEdit ? 'Guardar alterações' : 'Publicar notícia' ?></button>
+            <button type="submit" class="btn"><?= $isEdit ? 'Guardar e submeter' : 'Submeter para aprovação' ?></button>
         </div>
 
     </form>

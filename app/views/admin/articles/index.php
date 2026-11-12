@@ -28,14 +28,20 @@ $total = count($articles);
     <div>
         <p class="eyebrow">Conteúdos</p>
         <h1 class="page-head__title">Gestão de notícias</h1>
-        <p class="page-head__text">Consulta as notícias submetidas pelos jornalistas e elimina as que forem inadequadas.</p>
+        <p class="page-head__text">Consulta as notícias submetidas pelos jornalistas, aprova as pendentes e elimina as que forem inadequadas.</p>
     </div>
 
-    <?php if (!$loadError): ?>
-        <p class="page-head__count">
-            <strong><?= $total ?></strong> <?= $total === 1 ? 'notícia' : 'notícias' ?>
-        </p>
-    <?php endif; ?>
+    <div class="page-head__side">
+        <?php if (!$loadError): ?>
+            <p class="page-head__count">
+                <strong><?= $total ?></strong> <?= $total === 1 ? 'notícia' : 'notícias' ?>
+            </p>
+        <?php endif; ?>
+
+        <a href="<?= url('admin/noticias/pendentes') ?>" class="btn">
+            Pendentes <?php if (!empty($pendingCount)): ?>(<?= (int) $pendingCount ?>)<?php endif; ?>
+        </a>
+    </div>
 </header>
 
 <?php if (!empty($flash)): ?>
@@ -67,7 +73,7 @@ $total = count($articles);
                     <th scope="col">Título</th>
                     <th scope="col">Categoria</th>
                     <th scope="col">Autor</th>
-                    <th scope="col">Publicação</th>
+                    <th scope="col">Estado</th>
                     <th scope="col" class="data-table__actions"><span class="sr-only">Ações</span></th>
                 </tr>
             </thead>
@@ -86,15 +92,11 @@ $total = count($articles);
                         <td data-label="Autor">
                             <?= e(($authors ?? [])[$article->getAuthorId()] ?? 'Autor desconhecido') ?>
                         </td>
-                        <td data-label="Publicação">
+                        <td data-label="Estado">
+                            <?= article_status_badge($article) ?>
+
                             <?php if ($date): ?>
                                 <time datetime="<?= e(date('c', strtotime($date))) ?>"><?= e(format_date($date, true)) ?></time>
-                            <?php else: ?>
-                                <span class="muted">Sem data</span>
-                            <?php endif; ?>
-
-                            <?php if (!is_published($article)): ?>
-                                <span class="badge badge--warning">Agendada</span>
                             <?php endif; ?>
                         </td>
                         <td class="data-table__actions">
@@ -103,7 +105,10 @@ $total = count($articles);
                             </a>
 
                             <form action="<?= url('admin/noticias/eliminar') ?>" method="POST"
-                                  data-confirm="Tens a certeza que queres eliminar a notícia «<?= e($article->getTitle()) ?>»? Esta ação não pode ser desfeita.">
+                                  data-confirm="Esta ação não pode ser desfeita. A notícia será eliminada permanentemente."
+                                  data-confirm-title="Eliminar notícia?"
+                                  data-confirm-item="<?= e($article->getTitle()) ?>"
+                                  data-confirm-button="Eliminar notícia">
                                 <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                                 <input type="hidden" name="id" value="<?= $article->getId() ?>">
                                 <button type="submit" class="btn btn--danger btn--sm">Eliminar</button>

@@ -23,17 +23,25 @@ $date = $article->getPublishedAt();
     <span>Consultar</span>
 </nav>
 
+<?php if (!empty($flash)): ?>
+    <div class="alert alert--<?= $flash['type'] === 'success' ? 'success' : 'error' ?>" role="<?= $flash['type'] === 'success' ? 'status' : 'alert' ?>">
+        <?= e($flash['message']) ?>
+    </div>
+<?php endif; ?>
+
+<?php if ($article->getStatus() === Article::STATUS_PENDING): ?>
+    <div class="alert alert--warning" role="status">
+        Esta notícia aguarda aprovação. Lê o conteúdo e decide no fim da página se é publicada ou rejeitada.
+    </div>
+<?php endif; ?>
+
 <article class="panel-card panel-article">
 
     <header class="panel-article__head">
         <div class="panel-article__badges">
             <span class="badge badge--category"><?= e(category_name($categories ?? [], $article->getCategoryId())) ?></span>
 
-            <?php if (is_published($article)): ?>
-                <span class="badge badge--success">Publicada</span>
-            <?php else: ?>
-                <span class="badge badge--warning">Agendada</span>
-            <?php endif; ?>
+            <?= article_status_badge($article) ?>
         </div>
 
         <h1 class="panel-article__title"><?= e($article->getTitle()) ?></h1>
@@ -67,8 +75,29 @@ $date = $article->getPublishedAt();
     <footer class="panel-article__actions">
         <a href="<?= url('admin/noticias') ?>" class="btn btn--ghost">&larr; Voltar às notícias</a>
 
+        <?php if ($article->getStatus() === Article::STATUS_PENDING): ?>
+            <form action="<?= url('admin/noticias/aprovar') ?>" method="POST">
+                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                <input type="hidden" name="id" value="<?= $article->getId() ?>">
+                <button type="submit" class="btn">Aprovar e publicar</button>
+            </form>
+
+            <form action="<?= url('admin/noticias/rejeitar') ?>" method="POST"
+                  data-confirm="A notícia não será publicada. O autor poderá revê-la e submetê-la de novo."
+                  data-confirm-title="Rejeitar notícia?"
+                  data-confirm-item="<?= e($article->getTitle()) ?>"
+                  data-confirm-button="Rejeitar notícia">
+                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                <input type="hidden" name="id" value="<?= $article->getId() ?>">
+                <button type="submit" class="btn btn--ghost">Rejeitar</button>
+            </form>
+        <?php endif; ?>
+
         <form action="<?= url('admin/noticias/eliminar') ?>" method="POST"
-              data-confirm="Tens a certeza que queres eliminar esta notícia? Esta ação não pode ser desfeita.">
+              data-confirm="Esta ação não pode ser desfeita. A notícia será eliminada permanentemente."
+              data-confirm-title="Eliminar notícia?"
+              data-confirm-item="<?= e($article->getTitle()) ?>"
+              data-confirm-button="Eliminar notícia">
             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
             <input type="hidden" name="id" value="<?= $article->getId() ?>">
             <button type="submit" class="btn btn--danger">Eliminar notícia</button>

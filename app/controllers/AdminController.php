@@ -22,6 +22,7 @@ class AdminController extends Controller
             $userManager = new UserManager();
 
             $stats = [
+                'pending' => $articleManager->countByStatus(Article::STATUS_PENDING),
                 'articles' => $articleManager->countArticles(),
                 'journalists' => $userManager->countByRole('journalist'),
                 'categories' => $categoryManager->countCategories()
@@ -53,10 +54,13 @@ class AdminController extends Controller
         $articles = [];
         $categories = [];
         $authors = [];
+        $pendingCount = 0;
         $loadError = false;
 
         try {
-            $articles = (new ArticleManager())->getAllArticles();
+            $articleManager = new ArticleManager();
+            $articles = $articleManager->getAllArticles();
+            $pendingCount = $articleManager->countByStatus(Article::STATUS_PENDING);
             $categories = (new CategoryManager())->getAllCategories();
             $authors = (new UserManager())->getUserNames();
         } catch (Throwable $e) {
@@ -68,6 +72,7 @@ class AdminController extends Controller
             'articles' => $articles,
             'categories' => $categories,
             'authors' => $authors,
+            'pendingCount' => $pendingCount,
             'loadError' => $loadError,
             'flash' => $this->takeFlash(),
             'csrfToken' => $this->csrfToken()
@@ -108,8 +113,117 @@ class AdminController extends Controller
             'article' => $article,
             'categories' => $categories,
             'authors' => $authors,
+            'flash' => $this->takeFlash(),
             'csrfToken' => $this->csrfToken()
         ]);
+    }
+
+    /**
+     * Lista as notícias que aguardam aprovação (GET /admin/noticias/pendentes).
+     */
+    public function pendingArticles(): void
+    {
+        $this->requireRole('admin');
+
+        $articles = [];
+        $categories = [];
+        $authors = [];
+        $loadError = false;
+
+        try {
+            $articles = (new ArticleManager())->getArticlesByStatus(Article::STATUS_PENDING);
+            $categories = (new CategoryManager())->getAllCategories();
+            $authors = (new UserManager())->getUserNames();
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+            $loadError = true;
+        }
+
+        $this->view('admin/articles/pending', [
+            'articles' => $articles,
+            'categories' => $categories,
+            'authors' => $authors,
+            'loadError' => $loadError,
+            'flash' => $this->takeFlash(),
+            'csrfToken' => $this->csrfToken()
+        ]);
+    }
+
+    /**
+     * Aprova uma notícia pendente: fica publicada com a data atual (apenas POST, com token CSRF).
+     */
+    public function approveArticle(): void
+    {
+        $this->requireRole('admin');
+
+        $id = $this->readModerationRequest();
+
+        try {
+            $articleManager = new ArticleManager();
+            $article = $articleManager->getArticleById($id);
+
+            if ($article === null) {
+                $this->flash('error', 'A notícia já não existe.');
+            } elseif ($articleManager->approveArticle($id, date('Y-m-d H:i:s'))) {
+                $this->flash('success', 'A notícia «' . $article->getTitle() . '» foi aprovada e está publicada.');
+            } else {
+                $this->flash('error', 'Só é possível aprovar notícias pendentes.');
+            }
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+            $this->flash('error', 'Ocorreu um erro ao aprovar a notícia.');
+        }
+
+        $this->redirect('/admin/noticias/pendentes');
+    }
+
+    /**
+     * Rejeita uma notícia pendente: não fica pública (apenas POST, com token CSRF).
+     */
+    public function rejectArticle(): void
+    {
+        $this->requireRole('admin');
+
+        $id = $this->readModerationRequest();
+
+        try {
+            $articleManager = new ArticleManager();
+            $article = $articleManager->getArticleById($id);
+
+            if ($article === null) {
+                $this->flash('error', 'A notícia já não existe.');
+            } elseif ($articleManager->rejectArticle($id)) {
+                $this->flash('success', 'A notícia «' . $article->getTitle() . '» foi rejeitada. O autor pode revê-la e submetê-la de novo.');
+            } else {
+                $this->flash('error', 'Só é possível rejeitar notícias pendentes.');
+            }
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+            $this->flash('error', 'Ocorreu um erro ao rejeitar a notícia.');
+        }
+
+        $this->redirect('/admin/noticias/pendentes');
+    }
+
+    /**
+     * Valida o token CSRF e o ID de um pedido de aprovação/rejeição.
+     * Em caso de erro, regista a mensagem e volta à lista de pendentes.
+     */
+    private function readModerationRequest(): int
+    {
+        if (!$this->isValidCsrf()) {
+            $this->flash('error', 'O pedido expirou ou é inválido. Tenta novamente.');
+            $this->redirect('/admin/noticias/pendentes');
+        }
+
+        $id = $this->readId($_POST['id'] ?? null);
+
+        if ($id === null) {
+            $this->flash('error', 'Identificador de notícia inválido.');
+            $this->redirect('/admin/noticias/pendentes');
+        }
+
+        return $id;
     }
 
     /**
