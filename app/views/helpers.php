@@ -120,17 +120,18 @@ function published_only(array $artigos): array
     return array_values(array_filter($artigos, 'is_published'));
 }
 
-// HTML da imagem de uma notícia (ou um bloco decorativo, se não tiver imagem)
+// HTML da imagem de uma notícia (ou um bloco decorativo, se não tiver imagem).
+// Deve ficar dentro de um contentor ".ratio ratio-16x9" ou de uma coluna com altura definida.
 function article_image(Article $artigo, string $classe = ''): string
 {
     if ($artigo->getImage()) {
         return '<img src="' . e(image_url($artigo->getImage())) . '"'
              . ' alt="' . e($artigo->getTitle()) . '"'
-             . ' class="' . e($classe) . '" loading="lazy">';
+             . ' class="w-100 h-100 object-fit-cover ' . e($classe) . '" loading="lazy">';
     }
 
-    return '<div class="img-placeholder ' . e($classe) . '" role="img" aria-label="Sem imagem">'
-         . '<span>Jornal Online</span></div>';
+    return '<div class="img-placeholder d-flex align-items-center justify-content-center w-100 h-100 ' . e($classe) . '"'
+         . ' role="img" aria-label="Sem imagem"><span>Jornal Online</span></div>';
 }
 
 // Divide uma lista em páginas (usa o parâmetro ?page=N do URL)

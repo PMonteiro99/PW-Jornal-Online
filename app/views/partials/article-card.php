@@ -1,34 +1,39 @@
 <?php
 /*
- * Cartão de uma notícia (usado nas listas da página inicial, notícias, categorias e pesquisa).
+ * Cartão de uma notícia (Bootstrap), dentro de uma grelha ".row".
  * Variáveis: $article (objeto Article) e $categories (array de objetos Category).
  */
 $ligacao = article_url($article->getId());
 $nomeCategoria = category_name($categories ?? [], $article->getCategoryId());
 $data = $article->getPublishedAt();
 ?>
-<article class="news-card">
+<div class="col">
+    <article class="card h-100 shadow-sm card-hover">
 
-    <a href="<?= $ligacao ?>" class="news-card__media" tabindex="-1" aria-hidden="true">
-        <?= article_image($article, 'news-card__img') ?>
-    </a>
+        <a href="<?= $ligacao ?>" class="ratio ratio-16x9 d-block" tabindex="-1" aria-hidden="true">
+            <?= article_image($article, 'card-img-top') ?>
+        </a>
 
-    <div class="news-card__body">
+        <div class="card-body d-flex flex-column">
 
-        <a href="<?= category_url($article->getCategoryId()) ?>" class="tag"><?= e($nomeCategoria) ?></a>
+            <div>
+                <a href="<?= category_url($article->getCategoryId()) ?>"
+                   class="badge text-bg-danger text-uppercase text-decoration-none mb-2"><?= e($nomeCategoria) ?></a>
+            </div>
 
-        <h3 class="news-card__title">
-            <a href="<?= $ligacao ?>"><?= e($article->getTitle()) ?></a>
-        </h3>
+            <h3 class="card-title h5">
+                <a href="<?= $ligacao ?>" class="text-reset text-decoration-none"><?= e($article->getTitle()) ?></a>
+            </h3>
 
-        <p class="news-card__summary"><?= e(excerpt($article->getSummary())) ?></p>
+            <p class="card-text text-body-secondary flex-grow-1"><?= e(excerpt($article->getSummary())) ?></p>
 
-        <?php if ($data): ?>
-            <time class="news-card__meta" datetime="<?= e(date('c', strtotime($data))) ?>">
-                <?= e(format_date($data)) ?>
-            </time>
-        <?php endif; ?>
+            <?php if ($data): ?>
+                <time class="small text-body-secondary" datetime="<?= e(date('c', strtotime($data))) ?>">
+                    <?= e(format_date($data)) ?>
+                </time>
+            <?php endif; ?>
 
-    </div>
+        </div>
 
-</article>
+    </article>
+</div>

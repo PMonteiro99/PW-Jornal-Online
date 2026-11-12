@@ -1,7 +1,9 @@
+
 <?php
 
 class Article
 {
+    // Atributos privados que representam os dados de uma notícia.
     private int $id;
     private string $title;
     private string $summary;
@@ -17,6 +19,7 @@ class Article
     public const STATUS_PUBLISHED = 'published';
     public const STATUS_REJECTED = 'rejected';
 
+    // Construtor: recebe os dados e inicializa os atributos da notícia.
     public function __construct(
         int $id,
         string $title,
@@ -39,6 +42,7 @@ class Article
         $this->status = $status;
     }
 
+    // GETTERS: permitem consultar os valores dos atributos privados.
     public function getId(): int { return $this->id; }
     public function getTitle(): string { return $this->title; }
     public function getSummary(): string { return $this->summary; }
@@ -55,6 +59,7 @@ class Article
         return $this->status === self::STATUS_PENDING || $this->status === self::STATUS_REJECTED;
     }
 
+    // SETTERS: permitem modificar os valores dos atributos privados.
     public function setTitle(string $title): void { $this->title = $title; }
     public function setSummary(string $summary): void { $this->summary = $summary; }
     public function setContent(string $content): void { $this->content = $content; }

@@ -1,18 +1,22 @@
+
 <?php
 
+// Importar a classe Article e a configuração da ligação à base de dados
 require_once __DIR__ . '/Article.php';
 require_once __DIR__ . '/../../config/database.php';
 
 class ArticleManager
 {
+    // Guardar a ligação à base de dados
     private mysqli $connection;
 
+    // Estabelecer a ligação à base de dados ao criar um ArticleManager
     public function __construct()
     {
         $this->connection = Database::connect();
     }
 
-    // CREATE - Criar uma notícia
+    // CREATE - Criar uma nova notícia
     public function createArticle(
         string $title,
         string $summary,
@@ -77,7 +81,7 @@ class ArticleManager
         return $articles;
     }
 
-    // READ - Consultar uma notícia pelo ID
+    // READ - Consultar uma notícia através do seu ID
     public function getArticleById(int $id): ?Article
     {
         $sql = "SELECT * FROM articles WHERE id = ?";
@@ -98,7 +102,7 @@ class ArticleManager
         return $this->createArticleFromRow($row);
     }
 
-    // UPDATE - Atualizar uma notícia
+    // UPDATE - Atualizar os dados de uma notícia
     public function updateArticle(
         int $id,
         string $title,
@@ -144,7 +148,7 @@ class ArticleManager
         return true;
     }
 
-    // DELETE - Eliminar uma notícia
+    // DELETE - Eliminar uma notícia através do seu ID
     public function deleteArticle(int $id): bool
     {
         $sql = "DELETE FROM articles WHERE id = ?";
@@ -160,7 +164,7 @@ class ArticleManager
         return $deleted;
     }
 
-    // SEARCH - Pesquisar notícias
+    // SEARCH - Pesquisar notícias pelo título ou conteúdo
     public function searchArticles(string $search): array
     {
         $sql = "SELECT * FROM articles
@@ -192,7 +196,7 @@ class ArticleManager
         return $articles;
     }
 
-    // FILTER - Filtrar notícias por categoria
+    // FILTER - Filtrar notícias através do ID da categoria
     public function filterByCategory(int $categoryId): array
     {
         $sql = "SELECT * FROM articles
@@ -216,7 +220,7 @@ class ArticleManager
         return $articles;
     }
 
-    // FILTER - Filtrar notícias por autor
+    // FILTER - Filtrar notícias através do ID do autor
     public function filterByAuthor(int $authorId): array
     {
         $sql = "SELECT * FROM articles
@@ -241,7 +245,6 @@ class ArticleManager
     }
 
     // READ - Consultar uma notícia pelo ID, apenas se pertencer ao autor indicado
-    // (devolve null se não existir ou se for de outro autor)
     public function getArticleByIdForAuthor(int $id, int $authorId): ?Article
     {
         $sql = "SELECT * FROM articles WHERE id = ? AND author_id = ?";
@@ -261,9 +264,8 @@ class ArticleManager
         return $this->createArticleFromRow($row);
     }
 
-    // UPDATE - Atualizar o texto e a categoria de uma notícia pendente ou rejeitada do autor indicado.
-    // A notícia volta a ficar pendente (precisa de nova aprovação). O autor, a imagem e a data mantêm-se.
-    // Devolve false se a notícia não for do autor ou se já estiver publicada.
+    // UPDATE - Atualizar notícia pendente ou rejeitada do autor
+    // Após a edição, a notícia volta a ficar pendente
     public function updateArticleForAuthor(
         int $id,
         int $authorId,
@@ -305,8 +307,7 @@ class ArticleManager
         return true;
     }
 
-    // DELETE - Eliminar uma notícia pendente ou rejeitada, apenas se pertencer ao autor indicado
-    // (as notícias publicadas só podem ser eliminadas pelo administrador)
+    // DELETE - Eliminar notícia pendente ou rejeitada do autor
     public function deleteArticleForAuthor(int $id, int $authorId): bool
     {
         $sql = "DELETE FROM articles
@@ -335,7 +336,7 @@ class ArticleManager
         );
     }
 
-    // READ - Uma notícia publicada pelo ID (null se não existir ou não estiver publicada)
+    // READ - Uma notícia publicada pelo ID
     public function getPublishedArticleById(int $id): ?Article
     {
         $articles = $this->fetchArticles(
@@ -377,7 +378,7 @@ class ArticleManager
     // Moderação (administrador)
     // ------------------------------------------------------------------
 
-    // READ - Notícias com um determinado estado (as mais antigas primeiro)
+    // READ - Notícias com um determinado estado
     public function getArticlesByStatus(string $status): array
     {
         return $this->fetchArticles(
@@ -390,7 +391,10 @@ class ArticleManager
     // COUNT - Número de notícias com um determinado estado
     public function countByStatus(string $status): int
     {
-        $stmt = $this->connection->prepare("SELECT COUNT(*) FROM articles WHERE status = ?");
+        $stmt = $this->connection->prepare(
+            "SELECT COUNT(*) FROM articles WHERE status = ?"
+        );
+
         $stmt->bind_param("s", $status);
         $stmt->execute();
 
@@ -401,8 +405,7 @@ class ArticleManager
         return $total;
     }
 
-    // UPDATE - Aprovar uma notícia pendente: fica publicada com a data indicada
-    // (devolve false se a notícia não existir ou já não estiver pendente)
+    // UPDATE - Aprovar uma notícia pendente
     public function approveArticle(int $id, string $publishedAt): bool
     {
         $sql = "UPDATE articles
@@ -420,8 +423,7 @@ class ArticleManager
         return $changed;
     }
 
-    // UPDATE - Rejeitar uma notícia pendente (não fica pública)
-    // (devolve false se a notícia não existir ou já não estiver pendente)
+    // UPDATE - Rejeitar uma notícia pendente
     public function rejectArticle(int $id): bool
     {
         $sql = "UPDATE articles
@@ -440,8 +442,12 @@ class ArticleManager
     }
 
     // Executa uma consulta preparada e devolve a lista de objetos Article
-    private function fetchArticles(string $sql, string $types = "", array $params = []): array
-    {
+    private function fetchArticles(
+        string $sql,
+        string $types = "",
+        array $params = []
+    ): array {
+
         $stmt = $this->connection->prepare($sql);
 
         if ($types !== "") {
@@ -466,7 +472,9 @@ class ArticleManager
     // COUNT - Número total de notícias
     public function countArticles(): int
     {
-        $result = $this->connection->query("SELECT COUNT(*) FROM articles");
+        $result = $this->connection->query(
+            "SELECT COUNT(*) FROM articles"
+        );
 
         return (int) $result->fetch_row()[0];
     }

@@ -1,6 +1,6 @@
 <?php
 /*
- * Página inicial: notícia em destaque + últimas notícias.
+ * Página inicial: notícia em destaque + últimas notícias (Bootstrap).
  *
  * Variáveis enviadas pelo Controller:
  *   $articles   (array)  objetos Article (todas as notícias, a mais recente primeiro)
@@ -17,56 +17,66 @@ $latest = array_slice($articles, 0, 11);       // as seguintes vão para a grelh
 
 <?php if ($featured === null): ?>
 
-    <section class="empty-state">
-        <h1>Ainda não há notícias publicadas</h1>
-        <p>Volte em breve para ficar a par das últimas novidades.</p>
+    <section class="alert alert-light border text-center py-5">
+        <h1 class="h3">Ainda não há notícias publicadas</h1>
+        <p class="mb-0">Volte em breve para ficar a par das últimas novidades.</p>
     </section>
 
 <?php else: ?>
 
     <!-- Notícia em destaque -->
-    <section class="hero" aria-labelledby="destaque-titulo">
+    <section class="card shadow-sm overflow-hidden mb-5" aria-labelledby="destaque-titulo">
+        <div class="row g-0">
 
-        <a href="<?= article_url($featured->getId()) ?>" class="hero__media" tabindex="-1" aria-hidden="true">
-            <?= article_image($featured, 'hero__img') ?>
-        </a>
+            <div class="col-lg-7">
+                <a href="<?= article_url($featured->getId()) ?>" class="d-block h-100" tabindex="-1" aria-hidden="true">
+                    <?= article_image($featured, 'hero-img') ?>
+                </a>
+            </div>
 
-        <div class="hero__body">
+            <div class="col-lg-5">
+                <div class="card-body p-4 p-lg-5 h-100 d-flex flex-column justify-content-center align-items-start">
 
-            <a href="<?= category_url($featured->getCategoryId()) ?>" class="tag">
-                <?= e(category_name($categories ?? [], $featured->getCategoryId())) ?>
-            </a>
+                    <a href="<?= category_url($featured->getCategoryId()) ?>"
+                       class="badge text-bg-danger text-uppercase text-decoration-none mb-3">
+                        <?= e(category_name($categories ?? [], $featured->getCategoryId())) ?>
+                    </a>
 
-            <h1 class="hero__title" id="destaque-titulo">
-                <a href="<?= url('articles/' . $featured->getId()) ?>"><?= e($featured->getTitle()) ?></a>
-            </h1>
+                    <h1 class="display-6 fw-bold" id="destaque-titulo">
+                        <a href="<?= article_url($featured->getId()) ?>" class="text-reset text-decoration-none">
+                            <?= e($featured->getTitle()) ?>
+                        </a>
+                    </h1>
 
-            <p class="hero__summary"><?= e($featured->getSummary()) ?></p>
+                    <p class="lead text-body-secondary"><?= e($featured->getSummary()) ?></p>
 
-            <?php if ($featured->getPublishedAt()): ?>
-                <time class="hero__meta" datetime="<?= e(date('c', strtotime($featured->getPublishedAt()))) ?>">
-                    <?= e(format_date($featured->getPublishedAt())) ?>
-                </time>
-            <?php endif; ?>
+                    <?php if ($featured->getPublishedAt()): ?>
+                        <time class="small text-body-secondary mb-3"
+                              datetime="<?= e(date('c', strtotime($featured->getPublishedAt()))) ?>">
+                            <?= e(format_date($featured->getPublishedAt())) ?>
+                        </time>
+                    <?php endif; ?>
 
-            <a href="<?= url('articles/' . $featured->getId()) ?>" class="btn">Ler notícia</a>
+                    <a href="<?= article_url($featured->getId()) ?>" class="btn btn-primary">Ler notícia</a>
+
+                </div>
+            </div>
 
         </div>
-
     </section>
 
     <!-- Últimas notícias -->
     <?php if (!empty($latest)): ?>
-        <section class="home-section" aria-labelledby="ultimas-titulo">
-            <h2 class="section-title" id="ultimas-titulo">Últimas notícias</h2>
+        <section aria-labelledby="ultimas-titulo">
+            <h2 class="h3 section-title" id="ultimas-titulo">Últimas notícias</h2>
 
             <?php
             $articles = $latest;
             include __DIR__ . '/../partials/article-grid.php';
             ?>
 
-            <p class="home-section__more">
-                <a href="<?= url('noticias') ?>" class="btn">Ver todas as notícias</a>
+            <p class="text-center mt-4">
+                <a href="<?= url('noticias') ?>" class="btn btn-outline-primary">Ver todas as notícias</a>
             </p>
         </section>
     <?php endif; ?>
