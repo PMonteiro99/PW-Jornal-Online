@@ -54,6 +54,9 @@ $router->get('/admin', [AdminController::class, 'dashboard']);
 $router->get('/admin/noticias', [AdminController::class, 'articles']);
 $router->get('/admin/noticias/ver', [AdminController::class, 'showArticle']);
 $router->post('/admin/noticias/eliminar', [AdminController::class, 'deleteArticle']);
+$router->get('/admin/noticias/pendentes', [AdminController::class, 'pendingArticles']);
+$router->post('/admin/noticias/aprovar', [AdminController::class, 'approveArticle']);
+$router->post('/admin/noticias/rejeitar', [AdminController::class, 'rejectArticle']);
 $router->get('/admin/jornalistas', [AdminJournalistController::class, 'index']);
 $router->get('/admin/jornalistas/criar', [AdminJournalistController::class, 'create']);
 $router->post('/admin/jornalistas/criar', [AdminJournalistController::class, 'store']);
@@ -62,6 +65,12 @@ $router->post('/admin/jornalistas/eliminar', [AdminJournalistController::class, 
 
 // Rotas dos jornalistas
 $router->get('/jornalista', [JournalistController::class, 'dashboard']);
+$router->get('/jornalista/noticias', [JournalistController::class, 'articles']);
+$router->get('/jornalista/noticias/criar', [JournalistController::class, 'create']);
+$router->post('/jornalista/noticias/criar', [JournalistController::class, 'store']);
+$router->get('/jornalista/noticias/editar', [JournalistController::class, 'edit']);
+$router->post('/jornalista/noticias/editar', [JournalistController::class, 'update']);
+$router->post('/jornalista/noticias/eliminar', [JournalistController::class, 'delete']);
 
 // Executar o Router
 $router->dispatch();

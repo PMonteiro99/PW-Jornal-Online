@@ -70,7 +70,10 @@ $createdAt = $journalist->getCreatedAt();
 
             <?php if ($totalArticles === 0): ?>
                 <form action="<?= url('admin/jornalistas/eliminar') ?>" method="POST"
-                      data-confirm="Tens a certeza que queres eliminar a conta de «<?= e($journalist->getName()) ?>»? Esta ação não pode ser desfeita.">
+                      data-confirm="Esta ação não pode ser desfeita. A conta do jornalista será eliminada permanentemente."
+                      data-confirm-title="Eliminar jornalista?"
+                      data-confirm-item="<?= e($journalist->getName()) ?>"
+                      data-confirm-button="Eliminar jornalista">
                     <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                     <input type="hidden" name="id" value="<?= $journalist->getId() ?>">
                     <button type="submit" class="btn btn--danger">Eliminar conta</button>

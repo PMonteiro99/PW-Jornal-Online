@@ -34,7 +34,7 @@ class CategoryController extends PublicController
             return;
         }
 
-        $articles = $this->load(fn() => (new ArticleManager())->filterByCategory($category->getId()));
+        $articles = $this->load(fn() => (new ArticleManager())->filterPublishedByCategory($category->getId()));
 
         $this->render('categories/index', [
             'selectedCategory' => $category,
