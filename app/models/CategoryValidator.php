@@ -1,3 +1,4 @@
+
 <?php
 
 class CategoryValidator
@@ -8,14 +9,22 @@ class CategoryValidator
         $errors = [];
 
         // Validar nome
-        if (empty(trim($data['name'] ?? ''))) {
+        if (
+            !isset($data['name']) ||
+            !is_string($data['name']) ||
+            empty(trim($data['name']))
+        ) {
             $errors['name'] = 'O nome da categoria é obrigatório.';
         } elseif (strlen($data['name']) > 100) {
             $errors['name'] = 'O nome não pode ultrapassar 100 caracteres.';
         }
 
         // Validar descrição
-        if (empty(trim($data['description'] ?? ''))) {
+        if (
+            !isset($data['description']) ||
+            !is_string($data['description']) ||
+            empty(trim($data['description']))
+        ) {
             $errors['description'] = 'A descrição da categoria é obrigatória.';
         }
 

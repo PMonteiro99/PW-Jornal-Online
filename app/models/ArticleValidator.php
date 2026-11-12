@@ -1,3 +1,4 @@
+
 <?php
 
 class ArticleValidator
@@ -25,13 +26,21 @@ class ArticleValidator
         }
 
         // Validar categoria
-        if (empty(trim($data['category'] ?? ''))) {
-            $errors['category'] = 'A categoria é obrigatória.';
+        if (
+            !isset($data['categoryId']) ||
+            filter_var($data['categoryId'], FILTER_VALIDATE_INT) === false ||
+            (int) $data['categoryId'] <= 0
+        ) {
+            $errors['categoryId'] = 'A categoria é obrigatória e deve ter um ID válido.';
         }
 
         // Validar autor
-        if (empty(trim($data['author'] ?? ''))) {
-            $errors['author'] = 'O autor é obrigatório.';
+        if (
+            !isset($data['authorId']) ||
+            filter_var($data['authorId'], FILTER_VALIDATE_INT) === false ||
+            (int) $data['authorId'] <= 0
+        ) {
+            $errors['authorId'] = 'O autor é obrigatório e deve ter um ID válido.';
         }
 
         // Validar imagem (opcional)
@@ -46,18 +55,19 @@ class ArticleValidator
         // Validar data de publicação (opcional)
         if (
             isset($data['publishedAt']) &&
-            $data['publishedAt'] !== null
+            $data['publishedAt'] !== null &&
+            $data['publishedAt'] !== ''
         ) {
             $date = DateTime::createFromFormat(
-                '!Y-m-d',
+                '!Y-m-d H:i:s',
                 $data['publishedAt']
             );
 
             if (
                 !$date ||
-                $date->format('Y-m-d') !== $data['publishedAt']
+                $date->format('Y-m-d H:i:s') !== $data['publishedAt']
             ) {
-                $errors['publishedAt'] = 'A data de publicação é inválida. Utilize o formato AAAA-MM-DD.';
+                $errors['publishedAt'] = 'A data de publicação é inválida. Utilize o formato AAAA-MM-DD HH:MM:SS.';
             }
         }
 
