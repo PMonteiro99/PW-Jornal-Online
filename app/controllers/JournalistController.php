@@ -308,26 +308,34 @@ class JournalistController extends Controller
     {
         // Reutilizar o validador de notícias. O resumo é opcional no formulário
         // (é gerado a partir do conteúdo) e o autor vem da sessão.
+        // O validador usa as chaves "categoryId" e "authorId".
         $errors = (new ArticleValidator())->validate([
             'title' => $data['title'],
             'summary' => $this->summaryFor($data),
             'content' => $data['content'],
-            'category' => $data['category'],
-            'author' => (string) $this->authorId()
+            'categoryId' => $data['category'],
+            'authorId' => (string) $this->authorId()
         ]);
 
-        unset($errors['summary'], $errors['author']);
+        // O resumo é opcional e o autor vem da sessão: não são erros do formulário.
+        unset($errors['summary'], $errors['authorId']);
+
+        // Associar cada erro ao campo do formulário ("categoryId" corresponde ao campo "category").
+        unset($errors['categoryId']);
+
+        if (isset($errors['content'])) {
+            $errors['content'] = 'O conteúdo da notícia é obrigatório.';
+        }
 
         if (mb_strlen($data['summary']) > self::SUMMARY_MAX) {
             $errors['summary'] = 'O resumo não pode ultrapassar ' . self::SUMMARY_MAX . ' caracteres.';
         }
 
-        if (!isset($errors['category'])) {
-            $categoryId = $this->readId($data['category']);
+        // A categoria tem de ser um ID válido de uma categoria existente.
+        $categoryId = $this->readId($data['category']);
 
-            if ($categoryId === null || (new CategoryManager())->getCategoryById($categoryId) === null) {
-                $errors['category'] = 'Escolhe uma categoria válida.';
-            }
+        if ($categoryId === null || (new CategoryManager())->getCategoryById($categoryId) === null) {
+            $errors['category'] = 'Seleciona uma categoria válida.';
         }
 
         return $errors;

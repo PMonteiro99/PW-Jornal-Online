@@ -36,9 +36,13 @@ $panelHomes = ['admin', 'jornalista'];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#16181d">
+    <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
 
     <title><?= e($pageTitle) ?> | Jornal Online</title>
 
+    <link rel="preload" href="<?= asset('fonts/public-sans-latin.woff2') ?>" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="<?= asset('css/base.css') ?>">
     <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
 </head>
 <body class="panel-body">
@@ -60,6 +64,7 @@ $panelHomes = ['admin', 'jornalista'];
                        class="panel-nav__link<?= $active ? ' is-active' : '' ?>"
                        <?= $active ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
                 <?php endforeach; ?>
+                <a href="<?= url('/') ?>" class="panel-nav__link panel-nav__link--site">Ver site <span aria-hidden="true">&nearr;</span></a>
             </nav>
 
             <div class="panel-user">
@@ -71,7 +76,7 @@ $panelHomes = ['admin', 'jornalista'];
                 </span>
 
                 <form action="<?= url('logout') ?>" method="POST">
-                    <button type="submit" class="btn btn--ghost btn--sm">Terminar sessão</button>
+                    <button type="submit" class="btn btn--on-dark btn--sm">Terminar sessão</button>
                 </form>
             </div>
 

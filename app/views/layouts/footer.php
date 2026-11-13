@@ -1,22 +1,60 @@
 <?php
 /*
  * Rodapé comum a todas as páginas públicas (fecha <main>, <body> e <html>).
+ * Usa $categories (enviado pelo Controller) para listar as secções do jornal.
  */
 require_once __DIR__ . '/../helpers.php';
+
+$categoriasRodape = $categories ?? [];
 ?>
         </div>
     </main>
 
-    <footer class="site-footer py-4 mt-auto">
-        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+    <footer class="site-footer">
+        <div class="container">
 
-            <p class="mb-0 small">&copy; <?= date('Y') ?> Jornal Online. Todos os direitos reservados.</p>
+            <div class="row g-4 g-lg-5 site-footer__top">
 
-            <ul class="nav small">
-                <li class="nav-item"><a class="nav-link px-2" href="<?= url('categorias') ?>">Categorias</a></li>
-                <li class="nav-item"><a class="nav-link px-2" href="<?= url('sobre') ?>">Sobre Nós</a></li>
-                <li class="nav-item"><a class="nav-link px-2" href="<?= url('login') ?>">Administração</a></li>
-            </ul>
+                <div class="col-12 col-lg-4">
+                    <a class="site-footer__brand" href="<?= url('/') ?>">Jornal<span>Online</span></a>
+                    <p class="site-footer__about">
+                        Notícias organizadas por secções, escritas pela nossa redação e revistas
+                        pela equipa editorial antes de serem publicadas.
+                    </p>
+                </div>
+
+                <nav class="col-6 col-md-4 col-lg-3 offset-lg-1" aria-labelledby="rodape-seccoes">
+                    <h2 class="site-footer__heading" id="rodape-seccoes">Secções</h2>
+                    <ul class="site-footer__links">
+                        <?php foreach (array_slice($categoriasRodape, 0, 8) as $categoria): ?>
+                            <li><a href="<?= category_url($categoria->getId()) ?>"><?= e($categoria->getName()) ?></a></li>
+                        <?php endforeach; ?>
+                        <li><a href="<?= url('categorias') ?>">Todas as categorias</a></li>
+                    </ul>
+                </nav>
+
+                <nav class="col-6 col-md-4 col-lg-2" aria-labelledby="rodape-jornal">
+                    <h2 class="site-footer__heading" id="rodape-jornal">O jornal</h2>
+                    <ul class="site-footer__links">
+                        <li><a href="<?= url('/') ?>">Início</a></li>
+                        <li><a href="<?= url('noticias') ?>">Últimas notícias</a></li>
+                        <li><a href="<?= url('sobre') ?>">Sobre Nós</a></li>
+                    </ul>
+                </nav>
+
+                <nav class="col-12 col-md-4 col-lg-2" aria-labelledby="rodape-equipa">
+                    <h2 class="site-footer__heading" id="rodape-equipa">Equipa</h2>
+                    <ul class="site-footer__links">
+                        <li><a href="<?= url('login') ?>">Administração</a></li>
+                    </ul>
+                </nav>
+
+            </div>
+
+            <div class="site-footer__bottom">
+                <p class="mb-0">&copy; <?= date('Y') ?> Jornal Online. Todos os direitos reservados.</p>
+                <p class="mb-0">Projeto de Programação Web &middot; ESTG &middot; IPVC</p>
+            </div>
 
         </div>
     </footer>

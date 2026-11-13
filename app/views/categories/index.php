@@ -1,6 +1,6 @@
 <?php
 /*
- * Categorias (Bootstrap).
+ * Categorias.
  *  - Sem $selectedCategory: mostra todas as categorias, cada uma com a sua descrição.
  *  - Com $selectedCategory: mostra as notícias dessa categoria (paginadas).
  *
@@ -22,34 +22,36 @@ require __DIR__ . '/../layouts/header.php';
 <?php if ($selectedCategory === null): ?>
 
     <!-- Todas as categorias -->
-    <header class="page-header">
-        <h1>Categorias</h1>
-        <p class="text-body-secondary mb-0">Escolha um tema para ver as notícias.</p>
+    <header class="page-intro">
+        <p class="kicker kicker--muted">Índice</p>
+        <h1 class="page-intro__title">Categorias</h1>
+        <p class="page-intro__count">Escolha um tema para ver as notícias.</p>
     </header>
 
     <?php if (empty($categories)): ?>
 
-        <section class="alert alert-light border text-center py-5">
-            <h2 class="h4">Ainda não há categorias</h2>
-            <p class="mb-0">Volte em breve.</p>
+        <section class="empty-state">
+            <h2 class="empty-state__title">Ainda não há categorias</h2>
+            <p class="empty-state__text">Volte em breve.</p>
         </section>
 
     <?php else: ?>
 
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        <ol class="section-index">
+            <?php $numero = 0; ?>
             <?php foreach ($categories as $categoria): ?>
-                <div class="col">
-                    <a class="card h-100 shadow-sm card-hover text-decoration-none border-start border-danger border-4"
-                       href="<?= category_url($categoria->getId()) ?>">
-                        <div class="card-body d-flex flex-column">
-                            <h2 class="card-title h4"><?= e($categoria->getName()) ?></h2>
-                            <p class="card-text text-body-secondary flex-grow-1"><?= e($categoria->getDescription()) ?></p>
-                            <span class="fw-semibold text-primary">Ver notícias &rarr;</span>
-                        </div>
+                <li class="section-index__item">
+                    <a class="section-index__link" href="<?= category_url($categoria->getId()) ?>">
+                        <span class="section-index__number" aria-hidden="true"><?= str_pad((string) ++$numero, 2, '0', STR_PAD_LEFT) ?></span>
+                        <span class="section-index__body">
+                            <span class="section-index__name"><?= e($categoria->getName()) ?></span>
+                            <span class="section-index__desc"><?= e($categoria->getDescription()) ?></span>
+                        </span>
+                        <span class="section-index__go">Ver notícias <span aria-hidden="true">&rarr;</span></span>
                     </a>
-                </div>
+                </li>
             <?php endforeach; ?>
-        </div>
+        </ol>
 
     <?php endif; ?>
 
@@ -58,33 +60,60 @@ require __DIR__ . '/../layouts/header.php';
     <!-- Notícias de uma categoria -->
     <?php $paginacao = paginate(published_only($articles ?? []), 9); ?>
 
-    <header class="category-banner text-white rounded p-4 p-lg-5 mb-4">
-        <p class="text-uppercase fw-bold small mb-1" style="color: #ff8fa0; letter-spacing: 0.1em;">Categoria</p>
-        <h1 class="display-5 text-white mb-2"><?= e($selectedCategory->getName()) ?></h1>
-        <p class="mb-2"><?= e($selectedCategory->getDescription()) ?></p>
-        <p class="small mb-0">
-            <?= $paginacao['total'] ?> <?= $paginacao['total'] === 1 ? 'notícia' : 'notícias' ?>
-        </p>
+    <header class="section-front">
+        <nav aria-label="Caminho de navegação">
+            <ol class="crumbs">
+                <li><a href="<?= url('/') ?>">Início</a></li>
+                <li><a href="<?= url('categorias') ?>">Categorias</a></li>
+                <li aria-current="page"><?= e($selectedCategory->getName()) ?></li>
+            </ol>
+        </nav>
+
+        <h1 class="section-front__title"><?= e($selectedCategory->getName()) ?></h1>
+
+        <div class="section-front__meta">
+            <p class="section-front__desc"><?= e($selectedCategory->getDescription()) ?></p>
+            <p class="section-front__count">
+                <?= $paginacao['total'] ?> <?= $paginacao['total'] === 1 ? 'notícia' : 'notícias' ?>
+            </p>
+        </div>
     </header>
 
     <?php if ($paginacao['total'] === 0): ?>
 
-        <section class="alert alert-light border text-center py-5">
-            <h2 class="h4">Sem notícias nesta categoria</h2>
-            <p>Ainda não há notícias publicadas em <?= e($selectedCategory->getName()) ?>.</p>
-            <a href="<?= url('categorias') ?>" class="btn btn-primary">Ver todas as categorias</a>
+        <section class="empty-state">
+            <h2 class="empty-state__title">Sem notícias nesta categoria</h2>
+            <p class="empty-state__text">Ainda não há notícias publicadas em <?= e($selectedCategory->getName()) ?>.</p>
+            <a href="<?= url('categorias') ?>" class="btn-editorial">Ver todas as categorias</a>
         </section>
 
     <?php else: ?>
 
-        <?php
-        $articles = $paginacao['itens'];
-        include __DIR__ . '/../partials/article-grid.php';
+        <div class="row">
+            <div class="col-lg-9 col-xl-8">
+                <?php
+                $articles = $paginacao['itens'];
+                include __DIR__ . '/../partials/article-list.php';
 
-        $pagina = $paginacao['pagina'];
-        $paginas = $paginacao['paginas'];
-        include __DIR__ . '/../partials/pagination.php';
-        ?>
+                $pagina = $paginacao['pagina'];
+                $paginas = $paginacao['paginas'];
+                include __DIR__ . '/../partials/pagination.php';
+                ?>
+            </div>
+
+            <aside class="col-lg-3 offset-xl-1 d-none d-lg-block" aria-labelledby="outras-titulo">
+                <div class="side-index">
+                    <h2 class="rail-title" id="outras-titulo">Outras secções</h2>
+                    <ul class="side-index__list">
+                        <?php foreach ($categories ?? [] as $categoria): ?>
+                            <?php if ($categoria->getId() !== $selectedCategory->getId()): ?>
+                                <li><a href="<?= category_url($categoria->getId()) ?>"><?= e($categoria->getName()) ?></a></li>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            </aside>
+        </div>
 
     <?php endif; ?>
 

@@ -1,4 +1,3 @@
-
 <?php
 
 // Configurar o MySQLi para apresentar erros como exceções.
