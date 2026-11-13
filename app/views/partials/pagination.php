@@ -1,36 +1,36 @@
 <?php
 /*
- * Barra de paginação (Bootstrap).
+ * Barra de paginação.
  * Variáveis: $pagina (página atual) e $paginas (total de páginas).
  */
 if ($paginas > 1):
 ?>
-<nav class="mt-5" aria-label="Paginação">
-    <ul class="pagination justify-content-center flex-wrap">
+<nav class="pager" aria-label="Paginação">
+    <ul class="pager__list">
 
-        <li class="page-item<?= $pagina > 1 ? '' : ' disabled' ?>">
+        <li class="pager__item pager__item--edge<?= $pagina > 1 ? '' : ' is-disabled' ?>">
             <?php if ($pagina > 1): ?>
-                <a class="page-link" href="<?= e(page_url($pagina - 1)) ?>" rel="prev">&laquo; Anterior</a>
+                <a class="pager__link" href="<?= e(page_url($pagina - 1)) ?>" rel="prev">&larr; Anterior</a>
             <?php else: ?>
-                <span class="page-link">&laquo; Anterior</span>
+                <span class="pager__link" aria-disabled="true">&larr; Anterior</span>
             <?php endif; ?>
         </li>
 
         <?php for ($i = 1; $i <= $paginas; $i++): ?>
-            <li class="page-item<?= $i === $pagina ? ' active' : '' ?>">
+            <li class="pager__item<?= $i === $pagina ? ' is-current' : '' ?>">
                 <?php if ($i === $pagina): ?>
-                    <span class="page-link" aria-current="page"><?= $i ?></span>
+                    <span class="pager__link" aria-current="page"><?= $i ?></span>
                 <?php else: ?>
-                    <a class="page-link" href="<?= e(page_url($i)) ?>" aria-label="Página <?= $i ?>"><?= $i ?></a>
+                    <a class="pager__link" href="<?= e(page_url($i)) ?>" aria-label="Página <?= $i ?>"><?= $i ?></a>
                 <?php endif; ?>
             </li>
         <?php endfor; ?>
 
-        <li class="page-item<?= $pagina < $paginas ? '' : ' disabled' ?>">
+        <li class="pager__item pager__item--edge<?= $pagina < $paginas ? '' : ' is-disabled' ?>">
             <?php if ($pagina < $paginas): ?>
-                <a class="page-link" href="<?= e(page_url($pagina + 1)) ?>" rel="next">Seguinte &raquo;</a>
+                <a class="pager__link" href="<?= e(page_url($pagina + 1)) ?>" rel="next">Seguinte &rarr;</a>
             <?php else: ?>
-                <span class="page-link">Seguinte &raquo;</span>
+                <span class="pager__link" aria-disabled="true">Seguinte &rarr;</span>
             <?php endif; ?>
         </li>
 

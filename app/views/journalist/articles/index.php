@@ -37,7 +37,7 @@ $total = count($articles);
             </p>
         <?php endif; ?>
 
-        <a href="<?= url('jornalista/noticias/criar') ?>" class="btn">+ Nova notícia</a>
+        <a href="<?= url('jornalista/noticias/criar') ?>" class="btn"><span aria-hidden="true">+</span> Nova notícia</a>
     </div>
 </header>
 
@@ -112,7 +112,7 @@ $total = count($articles);
                                       data-confirm-button="Eliminar notícia">
                                     <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                                     <input type="hidden" name="id" value="<?= $article->getId() ?>">
-                                    <button type="submit" class="btn btn--danger btn--sm">Eliminar</button>
+                                    <button type="submit" class="btn btn--quiet-danger btn--sm">Eliminar</button>
                                 </form>
                             <?php elseif (is_published($article)): ?>
                                 <a href="<?= article_url($article->getId()) ?>" class="btn btn--ghost btn--sm">

@@ -41,32 +41,40 @@ $action = $isEdit ? 'jornalista/noticias/editar' : 'jornalista/noticias/criar';
     </div>
 </header>
 
-<section class="panel-card form-card">
+<?php if (($status ?? null) === Article::STATUS_REJECTED): ?>
+    <div class="alert alert--warning" role="status">
+        Esta notícia foi rejeitada por um administrador. Revê o conteúdo e guarda para a voltares a submeter.
+    </div>
+<?php endif; ?>
 
-    <?php if (($status ?? null) === Article::STATUS_REJECTED): ?>
-        <div class="alert alert--warning" role="status">
-            Esta notícia foi rejeitada por um administrador. Revê o conteúdo e guarda para a voltares a submeter.
-        </div>
+<?php if (!empty($error)): ?>
+    <div class="alert alert--error" role="alert"><?= e($error) ?></div>
+<?php elseif (!empty($errors)): ?>
+    <div class="alert alert--error" role="alert">
+        <p class="alert__title">Corrige os campos assinalados e tenta novamente:</p>
+        <ul class="alert__list">
+            <?php foreach ($errors as $field => $message): ?>
+                <li><a href="#<?= e($field) ?>"><?= e($message) ?></a></li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+<?php endif; ?>
+
+<form action="<?= url($action) ?>" method="POST" class="form compose" novalidate>
+
+    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+
+    <?php if ($isEdit): ?>
+        <input type="hidden" name="id" value="<?= (int) $articleId ?>">
     <?php endif; ?>
 
-    <?php if (!empty($error)): ?>
-        <div class="alert alert--error" role="alert"><?= e($error) ?></div>
-    <?php elseif (!empty($errors)): ?>
-        <div class="alert alert--error" role="alert">Corrige os campos assinalados e tenta novamente.</div>
-    <?php endif; ?>
-
-    <form action="<?= url($action) ?>" method="POST" class="form" novalidate>
-
-        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-
-        <?php if ($isEdit): ?>
-            <input type="hidden" name="id" value="<?= (int) $articleId ?>">
-        <?php endif; ?>
+    <!-- Texto da notícia -->
+    <section class="panel-card compose__main" aria-label="Texto da notícia">
 
         <div class="form-group">
             <label for="title" class="form-label">Título</label>
             <input type="text" id="title" name="title"
-                   class="form-input<?= isset($errors['title']) ? ' is-invalid' : '' ?>"
+                   class="form-input form-input--headline<?= isset($errors['title']) ? ' is-invalid' : '' ?>"
                    <?= isset($errors['title']) ? 'aria-invalid="true" aria-describedby="title-erro"' : '' ?>
                    value="<?= e($old['title'] ?? '') ?>"
                    maxlength="255" required>
@@ -76,28 +84,9 @@ $action = $isEdit ? 'jornalista/noticias/editar' : 'jornalista/noticias/criar';
         </div>
 
         <div class="form-group">
-            <label for="category" class="form-label">Categoria</label>
-            <select id="category" name="category"
-                    class="form-input<?= isset($errors['category']) ? ' is-invalid' : '' ?>"
-                    <?= isset($errors['category']) ? 'aria-invalid="true" aria-describedby="category-erro"' : '' ?>
-                    required>
-                <option value="">Escolhe uma categoria</option>
-                <?php foreach ($categories as $category): ?>
-                    <option value="<?= $category->getId() ?>"
-                        <?= (string) $category->getId() === (string) ($old['category'] ?? '') ? 'selected' : '' ?>>
-                        <?= e($category->getName()) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-            <?php if (isset($errors['category'])): ?>
-                <p class="form-error" id="category-erro"><?= e($errors['category']) ?></p>
-            <?php endif; ?>
-        </div>
-
-        <div class="form-group">
             <label for="summary" class="form-label">Resumo <span class="muted">(opcional)</span></label>
             <textarea id="summary" name="summary" rows="3"
-                      class="form-input<?= isset($errors['summary']) ? ' is-invalid' : '' ?>"
+                      class="form-input form-input--standfirst<?= isset($errors['summary']) ? ' is-invalid' : '' ?>"
                       <?= isset($errors['summary']) ? 'aria-invalid="true" aria-describedby="summary-erro"' : 'aria-describedby="summary-ajuda"' ?>
                       maxlength="500"><?= e($old['summary'] ?? '') ?></textarea>
             <?php if (isset($errors['summary'])): ?>
@@ -110,7 +99,7 @@ $action = $isEdit ? 'jornalista/noticias/editar' : 'jornalista/noticias/criar';
         <div class="form-group">
             <label for="content" class="form-label">Conteúdo</label>
             <textarea id="content" name="content" rows="12"
-                      class="form-input<?= isset($errors['content']) ? ' is-invalid' : '' ?>"
+                      class="form-input form-input--reading<?= isset($errors['content']) ? ' is-invalid' : '' ?>"
                       <?= isset($errors['content']) ? 'aria-invalid="true" aria-describedby="content-erro"' : 'aria-describedby="content-ajuda"' ?>
                       required><?= e($old['content'] ?? '') ?></textarea>
             <?php if (isset($errors['content'])): ?>
@@ -120,13 +109,45 @@ $action = $isEdit ? 'jornalista/noticias/editar' : 'jornalista/noticias/criar';
             <?php endif; ?>
         </div>
 
-        <div class="form-actions">
-            <a href="<?= url('jornalista/noticias') ?>" class="btn btn--ghost">Cancelar</a>
-            <button type="submit" class="btn"><?= $isEdit ? 'Guardar e submeter' : 'Submeter para aprovação' ?></button>
-        </div>
+    </section>
 
-    </form>
+    <!-- Classificação e submissão -->
+    <aside class="compose__side">
+        <section class="panel-card compose__box" aria-label="Publicação">
 
-</section>
+            <div class="form-group">
+                <label for="category" class="form-label">Categoria</label>
+                <select id="category" name="category"
+                        class="form-input<?= isset($errors['category']) ? ' is-invalid' : '' ?>"
+                        <?= isset($errors['category']) ? 'aria-invalid="true" aria-describedby="category-erro"' : '' ?>
+                        required>
+                    <option value="">Escolhe uma categoria</option>
+                    <?php foreach ($categories as $category): ?>
+                        <option value="<?= $category->getId() ?>"
+                            <?= (string) $category->getId() === (string) ($old['category'] ?? '') ? 'selected' : '' ?>>
+                            <?= e($category->getName()) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <?php if (isset($errors['category'])): ?>
+                    <p class="form-error" id="category-erro"><?= e($errors['category']) ?></p>
+                <?php endif; ?>
+            </div>
+
+            <ol class="compose__steps" aria-label="Percurso da notícia">
+                <li class="is-current">Submissão</li>
+                <li>Revisão pelo administrador</li>
+                <li>Publicação no site</li>
+            </ol>
+
+            <div class="form-actions form-actions--stack">
+                <button type="submit" class="btn btn--block"><?= $isEdit ? 'Guardar e submeter' : 'Submeter para aprovação' ?></button>
+                <a href="<?= url('jornalista/noticias') ?>" class="btn btn--ghost btn--block">Cancelar</a>
+            </div>
+
+        </section>
+    </aside>
+
+</form>
 
 <?php require __DIR__ . '/../../layouts/panel-footer.php'; ?>

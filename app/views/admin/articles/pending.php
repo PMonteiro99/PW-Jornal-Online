@@ -94,7 +94,7 @@ $total = count($articles);
                             <form action="<?= url('admin/noticias/aprovar') ?>" method="POST">
                                 <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                                 <input type="hidden" name="id" value="<?= $article->getId() ?>">
-                                <button type="submit" class="btn btn--sm">Aprovar</button>
+                                <button type="submit" class="btn btn--approve btn--sm">Aprovar</button>
                             </form>
 
                             <form action="<?= url('admin/noticias/rejeitar') ?>" method="POST"
@@ -104,7 +104,7 @@ $total = count($articles);
                                   data-confirm-button="Rejeitar notícia">
                                 <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                                 <input type="hidden" name="id" value="<?= $article->getId() ?>">
-                                <button type="submit" class="btn btn--danger btn--sm">Rejeitar</button>
+                                <button type="submit" class="btn btn--reject btn--sm">Rejeitar</button>
                             </form>
                         </td>
                     </tr>

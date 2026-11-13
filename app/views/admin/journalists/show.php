@@ -76,7 +76,7 @@ $createdAt = $journalist->getCreatedAt();
                       data-confirm-button="Eliminar jornalista">
                     <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                     <input type="hidden" name="id" value="<?= $journalist->getId() ?>">
-                    <button type="submit" class="btn btn--danger">Eliminar conta</button>
+                    <button type="submit" class="btn btn--quiet-danger">Eliminar conta</button>
                 </form>
             <?php endif; ?>
         </footer>

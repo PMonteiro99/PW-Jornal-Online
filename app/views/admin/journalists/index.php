@@ -38,7 +38,7 @@ $total = count($journalists);
             </p>
         <?php endif; ?>
 
-        <a href="<?= url('admin/jornalistas/criar') ?>" class="btn">+ Novo jornalista</a>
+        <a href="<?= url('admin/jornalistas/criar') ?>" class="btn"><span aria-hidden="true">+</span> Novo jornalista</a>
     </div>
 </header>
 
@@ -115,10 +115,10 @@ $total = count($journalists);
                                       data-confirm-button="Eliminar jornalista">
                                     <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                                     <input type="hidden" name="id" value="<?= $id ?>">
-                                    <button type="submit" class="btn btn--danger btn--sm">Eliminar</button>
+                                    <button type="submit" class="btn btn--quiet-danger btn--sm">Eliminar</button>
                                 </form>
                             <?php else: ?>
-                                <button type="button" class="btn btn--danger btn--sm" disabled
+                                <button type="button" class="btn btn--quiet-danger btn--sm" disabled
                                         title="Tem notícias associadas: não pode ser eliminado.">Eliminar</button>
                             <?php endif; ?>
                         </td>

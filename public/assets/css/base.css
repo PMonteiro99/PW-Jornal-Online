@@ -1,0 +1,214 @@
+/* =========================================================
+   Jornal Online — base.css
+   Identidade visual partilhada por todo o site
+   (site público, área reservada e login).
+
+   1. Tipos de letra (alojados localmente, licença OFL)
+   2. Tokens: cores, tipografia, espaçamento, forma
+   3. Elementos comuns: seleção, foco, kicker, estados
+   ========================================================= */
+
+/* ---------- 1. Tipos de letra ---------- */
+/* Newsreader: serifa desenhada para jornais (títulos e leitura).
+   Public Sans: sem serifa neutra para interface e metadados.
+   Só o subconjunto latino (cobre todo o português). */
+@font-face {
+    font-family: 'Newsreader';
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('../fonts/newsreader-latin.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Newsreader';
+    font-style: italic;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('../fonts/newsreader-italic-latin.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Public Sans';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../fonts/public-sans-latin.woff2') format('woff2');
+}
+
+/* ---------- 2. Tokens ---------- */
+:root {
+    /* Tinta e papel */
+    --ink: #16181d;
+    --ink-soft: #2b2f38;
+    --navy: #14263d;
+    --navy-deep: #0d1a2b;
+    --paper: #faf8f3;
+    --paper-alt: #f1ede4;
+    --surface: #ffffff;
+    --rule: #d8d2c4;
+    --rule-soft: #e7e2d7;
+    --text: #1d2027;
+    --text-muted: #5a5f6b;
+    --text-faint: #676c77;
+
+    /* Vermelho editorial: destaques, estado ativo e perigo (usar com moderação) */
+    --red: #b3161c;
+    --red-deep: #8f1015;
+    --red-tint: #fbe8e6;
+
+    /* Estados editoriais */
+    --state-pending: #8a5300;
+    --state-pending-bg: #fbf0d9;
+    --state-published: #1f6b3c;
+    --state-published-bg: #e5f1e8;
+    --state-rejected: #a3161b;
+    --state-rejected-bg: #fbe8e6;
+
+    /* Tipografia */
+    --font-serif: 'Newsreader', Georgia, 'Times New Roman', Times, serif;
+    --font-sans: 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+
+    --fs-kicker: 0.72rem;
+    --fs-meta: 0.8125rem;
+    --fs-ui: 0.9375rem;
+    --fs-body: 1rem;
+    --fs-read: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+    --fs-h4: 1.125rem;
+    --fs-h3: clamp(1.25rem, 1.15rem + 0.4vw, 1.45rem);
+    --fs-h2: clamp(1.6rem, 1.35rem + 1vw, 2.1rem);
+    --fs-h1: clamp(2.1rem, 1.6rem + 2.2vw, 3.4rem);
+    --fs-display: clamp(2.3rem, 1.6rem + 3vw, 4rem);
+
+    --tracking-caps: 0.09em;
+
+    /* Espaçamento (escala de 4px) */
+    --s-1: 0.25rem;
+    --s-2: 0.5rem;
+    --s-3: 0.75rem;
+    --s-4: 1rem;
+    --s-5: 1.5rem;
+    --s-6: 2rem;
+    --s-7: 3rem;
+    --s-8: 4rem;
+
+    /* Forma */
+    --radius: 3px;
+    --rule-heavy: 3px solid var(--ink);
+    --rule-thin: 1px solid var(--rule);
+    --shadow-pop: 0 12px 32px rgba(13, 26, 43, 0.16), 0 2px 6px rgba(13, 26, 43, 0.08);
+    --focus-ring: 0 0 0 3px var(--paper), 0 0 0 5px var(--navy);
+
+    --container: 1240px;
+    --measure: 40rem;
+    --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+/* ---------- 3. Elementos comuns ---------- */
+::selection {
+    color: var(--ink);
+    background: #f3d9a4;
+}
+
+:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 3px;
+}
+
+/* Kicker: rótulo curto em versaletes, por cima de títulos */
+.kicker {
+    display: inline-block;
+    font-family: var(--font-sans);
+    font-size: var(--fs-kicker);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--red);
+    text-decoration: none;
+}
+
+a.kicker:hover {
+    color: var(--red-deep);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.kicker--muted {
+    color: var(--text-muted);
+}
+
+/* Etiqueta de estado editorial (gerada por article_status_badge()):
+   ponto colorido + rótulo, sem cápsula pesada. */
+.badge.badge--warning,
+.badge.badge--success,
+.badge.badge--danger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.2em 0.6em 0.2em 0.5em;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 650;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    border-radius: var(--radius);
+}
+
+.badge.badge--warning::before,
+.badge.badge--success::before,
+.badge.badge--danger::before {
+    content: '';
+    width: 0.5em;
+    height: 0.5em;
+    flex: none;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.badge.badge--warning {
+    color: var(--state-pending);
+    background: var(--state-pending-bg);
+}
+
+.badge.badge--success {
+    color: var(--state-published);
+    background: var(--state-published-bg);
+}
+
+.badge.badge--danger {
+    color: var(--state-rejected);
+    background: var(--state-rejected-bg);
+}
+
+/* Bloco usado quando a notícia não tem imagem (gerado por article_image()) */
+.img-placeholder {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--paper-alt);
+    background-image: repeating-linear-gradient(
+        135deg,
+        transparent 0 10px,
+        rgba(22, 24, 29, 0.035) 10px 11px
+    );
+}
+
+.img-placeholder span {
+    font-family: var(--font-serif);
+    font-size: clamp(0.95rem, 0.8rem + 0.6vw, 1.35rem);
+    font-weight: 600;
+    font-style: italic;
+    color: rgba(22, 24, 29, 0.32);
+    letter-spacing: -0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

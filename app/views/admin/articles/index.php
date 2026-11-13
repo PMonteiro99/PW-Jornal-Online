@@ -111,7 +111,7 @@ $total = count($articles);
                                   data-confirm-button="Eliminar notícia">
                                 <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                                 <input type="hidden" name="id" value="<?= $article->getId() ?>">
-                                <button type="submit" class="btn btn--danger btn--sm">Eliminar</button>
+                                <button type="submit" class="btn btn--quiet-danger btn--sm">Eliminar</button>
                             </form>
                         </td>
                     </tr>

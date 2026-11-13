@@ -9,9 +9,13 @@ $error = $error ?? null;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#16181d">
+    <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
 
     <title>Iniciar sessão | Jornal Online</title>
 
+    <link rel="preload" href="<?= asset('fonts/newsreader-latin.woff2') ?>" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="<?= asset('css/base.css') ?>">
     <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
 </head>
 
@@ -19,10 +23,11 @@ $error = $error ?? null;
 
     <main class="auth">
 
-        <section class="auth__brand">
-            <p class="auth__logo">Jornal<span>Online</span></p>
+        <section class="auth__brand" aria-label="Jornal Online">
+            <a href="<?= url('/') ?>" class="auth__logo">Jornal<span class="auth__dot" aria-hidden="true"></span><em>Online</em></a>
 
-            <div>
+            <div class="auth__quote">
+                <p class="auth__kicker">Redação &middot; Revisão &middot; Publicação</p>
                 <h1 class="auth__headline">Informação com rigor, escrita por quem a vive.</h1>
                 <p class="auth__tagline">Área de trabalho da equipa editorial: redação, revisão e publicação de notícias.</p>
             </div>
@@ -75,7 +80,7 @@ $error = $error ?? null;
                         >
                     </div>
 
-                    <button type="submit" class="btn btn--block">
+                    <button type="submit" class="btn btn--block btn--lg">
                         Iniciar sessão
                     </button>
 
@@ -83,6 +88,7 @@ $error = $error ?? null;
 
                 <p class="auth__footer">
                     Área de acesso exclusivo à equipa editorial.
+                    <a href="<?= url('/') ?>">Voltar ao jornal</a>
                 </p>
 
             </div>

@@ -1,6 +1,6 @@
 <?php
 /*
- * Página de leitura de uma notícia (Bootstrap).
+ * Página de leitura de uma notícia.
  *
  * Variáveis enviadas pelo Controller:
  *   $article    (Article)  a notícia a mostrar
@@ -16,10 +16,11 @@ if (!isset($article) || !is_published($article)) {
     $pageTitle = 'Notícia não encontrada';
     require __DIR__ . '/../layouts/header.php';
     ?>
-    <section class="alert alert-light border text-center py-5">
-        <h1 class="h3">Notícia não encontrada</h1>
-        <p>A notícia que procura não existe ou já não está disponível.</p>
-        <a href="<?= url('noticias') ?>" class="btn btn-primary">Ver todas as notícias</a>
+    <section class="empty-state">
+        <p class="kicker kicker--muted"><?= empty($loadError) ? 'Erro 404' : 'Serviço indisponível' ?></p>
+        <h1 class="empty-state__title">Notícia não encontrada</h1>
+        <p class="empty-state__text">A notícia que procura não existe ou já não está disponível.</p>
+        <a href="<?= url('noticias') ?>" class="btn-editorial">Ver todas as notícias</a>
     </section>
     <?php
     require __DIR__ . '/../layouts/footer.php';
@@ -34,62 +35,64 @@ require __DIR__ . '/../layouts/header.php';
 $nomeCategoria = category_name($categories ?? [], $article->getCategoryId());
 $nomeAutor = ($authors ?? [])[$article->getAuthorId()] ?? null;
 $data = $article->getPublishedAt();
+
+// Tempo de leitura estimado (cerca de 200 palavras por minuto)
+$palavras = count(preg_split('/\s+/u', trim($article->getContent()), -1, PREG_SPLIT_NO_EMPTY));
+$minutosLeitura = max(1, (int) round($palavras / 200));
 ?>
 
-<article class="article-wrap mx-auto">
+<article class="article">
 
-    <!-- Caminho de navegação -->
-    <nav aria-label="Caminho de navegação">
-        <ol class="breadcrumb small">
-            <li class="breadcrumb-item"><a href="<?= url('/') ?>">Início</a></li>
-            <li class="breadcrumb-item">
-                <a href="<?= category_url($article->getCategoryId()) ?>"><?= e($nomeCategoria) ?></a>
-            </li>
-            <li class="breadcrumb-item active" aria-current="page"><?= e(excerpt($article->getTitle(), 40)) ?></li>
-        </ol>
-    </nav>
+    <header class="article__header">
 
-    <header class="mb-4">
+        <!-- Caminho de navegação -->
+        <nav aria-label="Caminho de navegação">
+            <ol class="crumbs">
+                <li><a href="<?= url('/') ?>">Início</a></li>
+                <li><a href="<?= category_url($article->getCategoryId()) ?>"><?= e($nomeCategoria) ?></a></li>
+                <li aria-current="page"><?= e(excerpt($article->getTitle(), 40)) ?></li>
+            </ol>
+        </nav>
 
-        <a href="<?= category_url($article->getCategoryId()) ?>"
-           class="badge text-bg-danger text-uppercase text-decoration-none mb-2"><?= e($nomeCategoria) ?></a>
+        <a href="<?= category_url($article->getCategoryId()) ?>" class="kicker"><?= e($nomeCategoria) ?></a>
 
-        <h1 class="display-5 fw-bold"><?= e($article->getTitle()) ?></h1>
+        <h1 class="article__title"><?= e($article->getTitle()) ?></h1>
 
-        <p class="lead article-lead text-body-secondary"><?= e($article->getSummary()) ?></p>
+        <p class="article__standfirst"><?= e($article->getSummary()) ?></p>
 
-        <p class="d-flex flex-wrap gap-3 border-top border-bottom py-2 small text-body-secondary mb-0">
+        <div class="byline">
             <?php if ($nomeAutor): ?>
-                <span>Por <strong><?= e($nomeAutor) ?></strong></span>
+                <span class="byline__author">Por <strong><?= e($nomeAutor) ?></strong></span>
             <?php endif; ?>
 
             <?php if ($data): ?>
-                <time datetime="<?= e(date('c', strtotime($data))) ?>"><?= e(format_date($data, true)) ?></time>
+                <time class="byline__date" datetime="<?= e(date('c', strtotime($data))) ?>"><?= e(format_date($data, true)) ?></time>
             <?php endif; ?>
-        </p>
+
+            <span class="byline__read"><?= $minutosLeitura ?> min de leitura</span>
+        </div>
 
     </header>
 
     <?php if ($article->getImage()): ?>
-        <figure class="mb-4">
+        <figure class="article__figure">
             <div class="ratio ratio-16x9">
-                <?= article_image($article, 'rounded') ?>
+                <?= article_image($article) ?>
             </div>
         </figure>
     <?php endif; ?>
 
     <!-- Texto: cada linha em branco separa um parágrafo (o conteúdo é escapado) -->
-    <div class="article-content">
+    <div class="article__body article-content">
         <?php foreach (preg_split('/\R{2,}/', trim($article->getContent())) as $paragrafo): ?>
             <p><?= nl2br(e($paragrafo)) ?></p>
         <?php endforeach; ?>
     </div>
 
-    <hr class="my-4">
-
-    <p>
-        <a href="<?= url('noticias') ?>" class="btn btn-outline-primary">&larr; Voltar às notícias</a>
-    </p>
+    <footer class="article__footer">
+        <a href="<?= url('noticias') ?>" class="link-back">&larr; Voltar às notícias</a>
+        <a href="<?= category_url($article->getCategoryId()) ?>" class="link-more">Mais em <?= e($nomeCategoria) ?> <span aria-hidden="true">&rarr;</span></a>
+    </footer>
 
 </article>
 
@@ -98,8 +101,10 @@ $data = $article->getPublishedAt();
 $articles = array_slice(published_only($related ?? []), 0, 3);
 ?>
 <?php if (!empty($articles)): ?>
-    <section class="mt-5" aria-labelledby="relacionadas-titulo">
-        <h2 class="h3 section-title" id="relacionadas-titulo">Notícias relacionadas</h2>
+    <section class="section-block related" aria-labelledby="relacionadas-titulo">
+        <header class="section-head">
+            <h2 class="section-head__title" id="relacionadas-titulo">Notícias relacionadas</h2>
+        </header>
 
         <?php include __DIR__ . '/../partials/article-grid.php'; ?>
     </section>
