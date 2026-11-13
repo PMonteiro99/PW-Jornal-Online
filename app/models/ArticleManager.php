@@ -1,4 +1,3 @@
-
 <?php
 
 // Importar a classe Article e a configuração da ligação à base de dados
