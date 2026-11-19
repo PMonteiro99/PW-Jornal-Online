@@ -81,6 +81,9 @@ $total = count($articles);
                     ?>
                     <tr>
                         <td data-label="Título">
+                                  <?php if ($article->getImage()): ?>
+                                <img src="<?= e(image_url($article->getImage())) ?>" alt="" class="data-table__thumb" loading="lazy">
+                            <?php endif; ?>
                             <?php if ($editable): ?>
                                 <a href="<?= url('jornalista/noticias/editar?id=' . $article->getId()) ?>" class="data-table__title">
                                     <?= e($article->getTitle()) ?>
