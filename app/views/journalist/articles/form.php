@@ -60,7 +60,7 @@ $action = $isEdit ? 'jornalista/noticias/editar' : 'jornalista/noticias/criar';
     </div>
 <?php endif; ?>
 
-<form action="<?= url($action) ?>" method="POST" class="form compose" novalidate>
+<form action="<?= url($action) ?>" method="POST" class="form compose" enctype="multipart/form-data" novalidate>
 
     <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
 
@@ -131,6 +131,28 @@ $action = $isEdit ? 'jornalista/noticias/editar' : 'jornalista/noticias/criar';
                 </select>
                 <?php if (isset($errors['category'])): ?>
                     <p class="form-error" id="category-erro"><?= e($errors['category']) ?></p>
+                <?php endif; ?>
+            </div>
+
+
+                        <div class="form-group">
+                <label for="image" class="form-label">Imagem <span class="muted">(opcional)</span></label>
+
+                <?php if (!empty($old['image'])): ?>
+                    <img src="<?= e(image_url($old['image'])) ?>" alt="Imagem atual da notícia" class="form-preview">
+                <?php endif; ?>
+
+                <input type="file" id="image" name="image" class="form-input"
+                       accept="image/jpeg,image/png,image/webp"
+                       <?= isset($errors['image']) ? 'aria-invalid="true" aria-describedby="image-erro"' : 'aria-describedby="image-ajuda"' ?>>
+
+                <?php if (isset($errors['image'])): ?>
+                    <p class="form-error" id="image-erro"><?= e($errors['image']) ?></p>
+                <?php else: ?>
+                    <p class="form-hint" id="image-ajuda">
+                        JPG, PNG ou WebP, até 2 MB.
+                        <?= !empty($old['image']) ? 'Escolhe um ficheiro só se quiseres substituir a atual.' : '' ?>
+                    </p>
                 <?php endif; ?>
             </div>
 

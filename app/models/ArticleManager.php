@@ -265,13 +265,14 @@ class ArticleManager
 
     // UPDATE - Atualizar notícia pendente ou rejeitada do autor
     // Após a edição, a notícia volta a ficar pendente
-    public function updateArticleForAuthor(
+        public function updateArticleForAuthor(
         int $id,
         int $authorId,
         string $title,
         string $summary,
         string $content,
-        int $categoryId
+        int $categoryId,
+        ?string $image = null
     ): bool {
 
         $article = $this->getArticleByIdForAuthor($id, $authorId);
@@ -284,17 +285,20 @@ class ArticleManager
                 SET title = ?,
                     summary = ?,
                     content = ?,
+                    image = COALESCE(?, image),
                     category_id = ?,
                     status = 'pending'
                 WHERE id = ? AND author_id = ? AND status IN ('pending', 'rejected')";
 
         $stmt = $this->connection->prepare($sql);
 
+        // Se $image for null, a imagem atual mantém-se (COALESCE).
         $stmt->bind_param(
-            "sssiii",
+            "ssssiii",
             $title,
             $summary,
             $content,
+            $image,
             $categoryId,
             $id,
             $authorId
