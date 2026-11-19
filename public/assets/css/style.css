@@ -1951,3 +1951,11 @@ body.has-dialog {
         min-height: 46px;
     }
 }
+
+/* ---------- Pré-visualização da imagem no formulário da notícia ---------- */
+.form-preview {
+    display: block;
+    max-width: 100%;
+    margin-bottom: 0.5rem;
+    border-radius: 4px;
+}

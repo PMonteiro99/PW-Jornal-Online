@@ -1,0 +1,4 @@
+# Nesta pasta só devem existir imagens: nunca executar scripts (Apache).
+<FilesMatch "\.(php|phtml|phar)$">
+    Require all denied
+</FilesMatch>

@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../models/ArticleManager.php';
 require_once __DIR__ . '/../models/ArticleValidator.php';
 require_once __DIR__ . '/../models/CategoryManager.php';
+require_once __DIR__ . '/../../core/ImageUploader.php';
 
 class JournalistController extends Controller
 {
@@ -87,16 +88,24 @@ class JournalistController extends Controller
     /**
      * Guarda uma nova notícia (POST /jornalista/noticias/criar).
      */
-    public function store(): void
+        public function store(): void
     {
         $this->requireRole('journalist');
 
         $data = $this->readFormData();
 
+        // Se o ficheiro for maior do que o limite do servidor, o PHP descarta o formulário todo.
+        if ($this->postTooLarge()) {
+            $this->showForm(null, $data, ['image' => 'A imagem é demasiado grande (máximo 2 MB).']);
+            return;
+        }
+
         if (!$this->isValidCsrf()) {
             $this->showForm(null, $data, [], 'O pedido expirou ou é inválido. Tenta novamente.');
             return;
         }
+
+        $imagePath = null;
 
         try {
             $errors = $this->validate($data);
@@ -106,20 +115,31 @@ class JournalistController extends Controller
                 return;
             }
 
+            // Imagem (opcional): só é guardada depois de o texto estar válido.
+            // Só os jornalistas chegam aqui (requireRole acima).
+            if (ImageUploader::hasFile()) {
+                $imagePath = ImageUploader::save();
+            }
+
             // A notícia fica pendente até um administrador a aprovar (só então recebe a data de publicação).
             // O autor é sempre o utilizador autenticado.
             $article = (new ArticleManager())->createArticle(
                 $data['title'],
                 $this->summaryFor($data),
                 $data['content'],
-                null,
+                $imagePath,
                 (int) $data['category'],
                 $this->authorId(),
                 null,
                 Article::STATUS_PENDING
             );
+        } catch (InvalidArgumentException $e) {
+            // Imagem inválida: mostra o motivo no campo da imagem
+            $this->showForm(null, $data, ['image' => $e->getMessage()]);
+            return;
         } catch (Throwable $e) {
             error_log($e->getMessage());
+            ImageUploader::delete($imagePath); // não deixar uma imagem órfã
             $this->showForm(null, $data, [], 'Ocorreu um erro ao criar a notícia.');
             return;
         }
@@ -165,16 +185,23 @@ class JournalistController extends Controller
             'title' => $article->getTitle(),
             'summary' => $article->getSummary(),
             'content' => $article->getContent(),
-            'category' => (string) $article->getCategoryId()
+            'category' => (string) $article->getCategoryId(),
+            'image' => (string) $article->getImage()
         ], [], null, $article->getStatus());
     }
 
     /**
      * Atualiza uma notícia própria (POST /jornalista/noticias/editar).
      */
-    public function update(): void
+        public function update(): void
     {
         $this->requireRole('journalist');
+
+        // Ficheiro maior do que o limite do servidor: o PHP descarta o formulário todo.
+        if ($this->postTooLarge()) {
+            $this->flash('error', 'A imagem é demasiado grande (máximo 2 MB). A notícia não foi alterada.');
+            $this->redirect('/jornalista/noticias');
+        }
 
         $id = $this->readId($_POST['id'] ?? null);
 
@@ -189,6 +216,8 @@ class JournalistController extends Controller
             $this->showForm($id, $data, [], 'O pedido expirou ou é inválido. Tenta novamente.');
             return;
         }
+
+        $imagePath = null;
 
         try {
             $articleManager = new ArticleManager();
@@ -206,11 +235,19 @@ class JournalistController extends Controller
                 $this->redirect('/jornalista/noticias');
             }
 
+            // Mostrar a imagem atual no formulário se houver erros
+            $data['image'] = (string) $article->getImage();
+
             $errors = $this->validate($data);
 
             if (!empty($errors)) {
                 $this->showForm($id, $data, $errors, null, $article->getStatus());
                 return;
+            }
+
+            // Nova imagem (opcional): se não for enviada, a atual mantém-se.
+            if (ImageUploader::hasFile()) {
+                $imagePath = ImageUploader::save();
             }
 
             // A consulta inclui "AND author_id = ?" e só altera notícias pendentes ou rejeitadas;
@@ -221,12 +258,22 @@ class JournalistController extends Controller
                 $data['title'],
                 $this->summaryFor($data),
                 $data['content'],
-                (int) $data['category']
+                (int) $data['category'],
+                $imagePath
             );
+        } catch (InvalidArgumentException $e) {
+            $this->showForm($id, $data, ['image' => $e->getMessage()], null, $article->getStatus());
+            return;
         } catch (Throwable $e) {
             error_log($e->getMessage());
+            ImageUploader::delete($imagePath); // não deixar uma imagem órfã
             $this->showForm($id, $data, [], 'Ocorreu um erro ao guardar a notícia.');
             return;
+        }
+
+        // Imagem substituída: apagar a antiga; se nada foi alterado, apagar a nova.
+        if ($imagePath !== null) {
+            ImageUploader::delete($updated ? $article->getImage() : $imagePath);
         }
 
         if ($updated) {
@@ -264,6 +311,7 @@ class JournalistController extends Controller
             if ($article === null) {
                 $this->flash('error', 'A notícia não existe ou não te pertence.');
             } elseif (!$article->isEditableByAuthor()) {
+                                ImageUploader::delete($article->getImage());
                 $this->flash('error', 'As notícias publicadas só podem ser eliminadas por um administrador.');
             } elseif ($articleManager->deleteArticleForAuthor($id, $this->authorId())) {
                 $this->flash('success', 'A notícia «' . $article->getTitle() . '» foi eliminada.');
@@ -276,6 +324,16 @@ class JournalistController extends Controller
         }
 
         $this->redirect('/jornalista/noticias');
+    }
+
+
+     /**
+     * True se o pedido trazia dados mas o PHP os descartou por ultrapassarem
+     * o limite do servidor (post_max_size): acontece com imagens muito grandes.
+     */
+    private function postTooLarge(): bool
+    {
+        return empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0;
     }
 
     /**
