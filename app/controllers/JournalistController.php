@@ -311,9 +311,9 @@ class JournalistController extends Controller
             if ($article === null) {
                 $this->flash('error', 'A notícia não existe ou não te pertence.');
             } elseif (!$article->isEditableByAuthor()) {
-                                ImageUploader::delete($article->getImage());
                 $this->flash('error', 'As notícias publicadas só podem ser eliminadas por um administrador.');
             } elseif ($articleManager->deleteArticleForAuthor($id, $this->authorId())) {
+                ImageUploader::delete($article->getImage());
                 $this->flash('success', 'A notícia «' . $article->getTitle() . '» foi eliminada.');
             } else {
                 $this->flash('error', 'Não foi possível eliminar a notícia.');
