@@ -194,6 +194,12 @@ a.kicker:hover {
     );
 }
 
+/* Dentro de uma moldura .ratio (Bootstrap) tem de ficar absoluto, como a imagem,
+   para ocupar toda a moldura (o "relative" acima anulava o "absolute" do Bootstrap) */
+.ratio > .img-placeholder {
+    position: absolute;
+}
+
 .img-placeholder span {
     font-family: var(--font-serif);
     font-size: clamp(0.95rem, 0.8rem + 0.6vw, 1.35rem);

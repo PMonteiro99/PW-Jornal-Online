@@ -9,7 +9,8 @@ class ArticleController extends PublicController
      */
     public function index(): void
     {
-        $query = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 100);
+        // ?q[]=... chega como array: ignorar em vez de provocar um erro
+        $query = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 100) : '';
 
         $articles = $this->load(function () use ($query) {
             $manager = new ArticleManager();

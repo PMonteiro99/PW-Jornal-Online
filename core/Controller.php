@@ -14,6 +14,9 @@ class Controller
             exit('Página não encontrada.');
         }
 
+        // Todas as views recebem $csrfToken (login e "Terminar sessão" no cabeçalho do painel precisam dele)
+        $data += ['csrfToken' => $this->csrfToken()];
+
         extract($data, EXTR_SKIP);
 
         require $file;

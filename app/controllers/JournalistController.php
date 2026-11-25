@@ -252,7 +252,7 @@ class JournalistController extends Controller
 
             // A consulta inclui "AND author_id = ?" e só altera notícias pendentes ou rejeitadas;
             // a notícia volta a ficar pendente até nova aprovação.
-            $updated = $articleManager->updateArticleForAuthor(
+            $result = $articleManager->updateArticleForAuthor(
                 $id,
                 $this->authorId(),
                 $data['title'],
@@ -271,13 +271,17 @@ class JournalistController extends Controller
             return;
         }
 
-        // Imagem substituída: apagar a antiga; se nada foi alterado, apagar a nova.
+        $saved = $result === ArticleManager::UPDATE_SAVED;
+
+        // Imagem substituída: apagar a antiga (se já ninguém a usar); se nada foi gravado, apagar a nova.
         if ($imagePath !== null) {
-            ImageUploader::delete($updated ? $article->getImage() : $imagePath);
+            ImageUploader::deleteIfUnused($saved ? $article->getImage() : $imagePath, $articleManager);
         }
 
-        if ($updated) {
+        if ($saved) {
             $this->flash('success', 'A notícia «' . $data['title'] . '» foi atualizada e aguarda aprovação de um administrador.');
+        } elseif ($result === ArticleManager::UPDATE_UNCHANGED) {
+            $this->flash('success', 'Não foram feitas alterações à notícia «' . $data['title'] . '».');
         } else {
             $this->flash('error', 'Não foi possível guardar: a notícia não existe, não te pertence ou já foi publicada.');
         }
@@ -311,9 +315,10 @@ class JournalistController extends Controller
             if ($article === null) {
                 $this->flash('error', 'A notícia não existe ou não te pertence.');
             } elseif (!$article->isEditableByAuthor()) {
-                                ImageUploader::delete($article->getImage());
+                // Notícia publicada: não se elimina nada (nem a notícia, nem a imagem)
                 $this->flash('error', 'As notícias publicadas só podem ser eliminadas por um administrador.');
             } elseif ($articleManager->deleteArticleForAuthor($id, $this->authorId())) {
+                ImageUploader::deleteIfUnused($article->getImage(), $articleManager);
                 $this->flash('success', 'A notícia «' . $article->getTitle() . '» foi eliminada.');
             } else {
                 $this->flash('error', 'Não foi possível eliminar a notícia.');

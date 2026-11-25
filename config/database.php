@@ -23,24 +23,36 @@ class Database
         // Inicializar uma nova ligação MySQLi.
         $connection = mysqli_init();
 
-        // Configurar a utilização de SSL através do certificado CA.
-        $connection->ssl_set(
-            null,
-            null,
-            $config['ssl_ca'],
-            null,
-            null
-        );
+        // SSL: obrigatório quando 'ssl_ca' está preenchido (Aiven).
+        // Sem 'ssl_ca' (ou vazio), liga sem SSL: só para bases de dados locais (ex.: XAMPP).
+        $sslCa = $config['ssl_ca'] ?? '';
+        $useSsl = is_string($sslCa) && $sslCa !== '';
 
-        // Estabelecer a ligação à base de dados Aiven.
+        if ($useSsl) {
+            // Certificado indicado mas inexistente: falhar, nunca ligar sem SSL por engano.
+            if (!is_file($sslCa)) {
+                throw new RuntimeException('Certificado CA não encontrado (ver ssl_ca em config/database.local.php).');
+            }
+
+            // Configurar a utilização de SSL através do certificado CA.
+            $connection->ssl_set(
+                null,
+                null,
+                $sslCa,
+                null,
+                null
+            );
+        }
+
+        // Estabelecer a ligação à base de dados.
         $connection->real_connect(
             $config['host'],
             $config['username'],
             $config['password'],
             $config['database'],
-            $config['port'],
+            (int) $config['port'],
             null,
-            MYSQLI_CLIENT_SSL
+            $useSsl ? MYSQLI_CLIENT_SSL : 0
         );
 
         // Definir UTF-8 para suportar corretamente caracteres especiais.

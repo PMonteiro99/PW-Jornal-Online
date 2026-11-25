@@ -59,10 +59,13 @@ class AdminJournalistController extends Controller
         $this->requireRole('admin');
 
         // O perfil nunca é lido do formulário: é sempre 'journalist'.
+        // Só se aceitam textos: name[]=... (etc.) conta como campo vazio e é rejeitado pelo validador.
+        $read = fn (string $field): string => is_string($_POST[$field] ?? null) ? $_POST[$field] : '';
+
         $data = [
-            'name' => trim($_POST['name'] ?? ''),
-            'email' => trim($_POST['email'] ?? ''),
-            'password' => $_POST['password'] ?? ''
+            'name' => trim($read('name')),
+            'email' => trim($read('email')),
+            'password' => $read('password')
         ];
 
         if (!$this->isValidCsrf()) {

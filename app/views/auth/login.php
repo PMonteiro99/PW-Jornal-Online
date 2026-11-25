@@ -49,6 +49,7 @@ $error = $error ?? null;
                 <?php endif; ?>
 
                 <form action="/login" method="POST" class="form">
+                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
 
                     <div class="form-group">
                         <label for="email" class="form-label">Endereço de email</label>
@@ -60,7 +61,7 @@ $error = $error ?? null;
                             class="form-input"
                             placeholder="nome@exemplo.pt"
                             autocomplete="username"
-                            value="<?= e($_POST['email'] ?? '') ?>"
+                            value="<?= e($email ?? '') ?>"
                             required
                             autofocus
                         >

@@ -210,6 +210,22 @@ class ImageUploader
         }
     }
 
+    /**
+     * Apaga a imagem só se nenhuma notícia a usar. Chamar DEPOIS de eliminar ou alterar a notícia.
+     * Tal como delete(), nunca toca em URLs externos nem em public/assets/ (imagens do repositório).
+     * Nunca lança exceções: a notícia já foi guardada/eliminada, e uma imagem órfã não é motivo de erro.
+     */
+    public static function deleteIfUnused(?string $path, ArticleManager $articles): void
+    {
+        try {
+            if ($path !== null && $path !== '' && !$articles->isImageInUse($path)) {
+                self::delete($path);
+            }
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+        }
+    }
+
     private static function absoluteFolder(): string
     {
         return __DIR__ . '/../public/' . self::FOLDER;

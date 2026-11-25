@@ -263,9 +263,15 @@ class ArticleManager
         return $this->createArticleFromRow($row);
     }
 
+    // Resultados de updateArticleForAuthor()
+    public const UPDATE_SAVED = 'saved';         // a notícia foi alterada (e fica pendente)
+    public const UPDATE_UNCHANGED = 'unchanged'; // pendente e com os mesmos dados: nada a guardar
+    public const UPDATE_DENIED = 'denied';       // não existe, não é do autor ou já não é editável
+
     // UPDATE - Atualizar notícia pendente ou rejeitada do autor
-    // Após a edição, a notícia volta a ficar pendente
-        public function updateArticleForAuthor(
+    // Após a edição, a notícia volta a ficar pendente (uma rejeitada reenviada sem alterações também).
+    // Devolve uma das constantes UPDATE_*. Uma falha na base de dados lança mysqli_sql_exception.
+    public function updateArticleForAuthor(
         int $id,
         int $authorId,
         string $title,
@@ -273,12 +279,16 @@ class ArticleManager
         string $content,
         int $categoryId,
         ?string $image = null
-    ): bool {
+    ): string {
 
         $article = $this->getArticleByIdForAuthor($id, $authorId);
 
         if ($article === null || !$article->isEditableByAuthor()) {
-            return false;
+            return self::UPDATE_DENIED;
+        }
+
+        if ($this->isUnchanged($article, $title, $summary, $content, $categoryId, $image)) {
+            return self::UPDATE_UNCHANGED;
         }
 
         $sql = "UPDATE articles
@@ -305,9 +315,37 @@ class ArticleManager
         );
 
         $stmt->execute();
+        $changed = $stmt->affected_rows > 0;
         $stmt->close();
 
-        return true;
+        if ($changed) {
+            return self::UPDATE_SAVED;
+        }
+
+        // Nenhuma linha alterada: ou a notícia mudou de estado entretanto (ex.: foi aprovada)
+        // ou outro pedido já tinha gravado exatamente os mesmos dados.
+        $current = $this->getArticleByIdForAuthor($id, $authorId);
+
+        return $current !== null && $this->isUnchanged($current, $title, $summary, $content, $categoryId, $image)
+            ? self::UPDATE_UNCHANGED
+            : self::UPDATE_DENIED;
+    }
+
+    // Uma notícia pendente com os mesmos dados (e sem imagem nova) não tem nada para guardar
+    private function isUnchanged(
+        Article $article,
+        string $title,
+        string $summary,
+        string $content,
+        int $categoryId,
+        ?string $image
+    ): bool {
+        return $article->getStatus() === Article::STATUS_PENDING
+            && $image === null
+            && $article->getTitle() === $title
+            && $article->getSummary() === $summary
+            && $article->getContent() === $content
+            && $article->getCategoryId() === $categoryId;
     }
 
     // DELETE - Eliminar notícia pendente ou rejeitada do autor
@@ -470,6 +508,20 @@ class ArticleManager
         $stmt->close();
 
         return $articles;
+    }
+
+    // Indica se alguma notícia ainda usa esta imagem (antes de apagar o ficheiro do disco)
+    public function isImageInUse(string $image): bool
+    {
+        $stmt = $this->connection->prepare("SELECT 1 FROM articles WHERE image = ? LIMIT 1");
+        $stmt->bind_param("s", $image);
+        $stmt->execute();
+
+        $inUse = $stmt->get_result()->fetch_row() !== null;
+
+        $stmt->close();
+
+        return $inUse;
     }
 
     // COUNT - Número total de notícias

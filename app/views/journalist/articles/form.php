@@ -138,8 +138,11 @@ $action = $isEdit ? 'jornalista/noticias/editar' : 'jornalista/noticias/criar';
                         <div class="form-group">
                 <label for="image" class="form-label">Imagem <span class="muted">(opcional)</span></label>
 
-                <?php if (!empty($old['image'])): ?>
-                    <img src="<?= e(image_url($old['image'])) ?>" alt="Imagem atual da notícia" class="form-preview">
+                <?php if (article_image_exists($old['image'] ?? null)): ?>
+                    <img src="<?= e(image_url($old['image'])) ?>" alt="Imagem atual da notícia" class="form-preview" data-fallback>
+                <?php elseif (!empty($old['image'])): ?>
+                    <!-- O ficheiro não existe neste servidor (ex.: carregado noutra máquina) -->
+                    <div class="img-placeholder form-preview" role="img" aria-label="Imagem atual indisponível"><span>Imagem indisponível</span></div>
                 <?php endif; ?>
 
                 <input type="file" id="image" name="image" class="form-input"

@@ -1,5 +1,10 @@
 <?php
 
+// Nunca mostrar erros do PHP a quem visita (revelam caminhos internos do servidor).
+// Continuam a ser registados no log do servidor (na consola, com "php -S").
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
 // Iniciar a sessão uma única vez por pedido, antes de qualquer output.
 // Nenhum ficheiro incluído pode ter espaços, linhas em branco ou BOM antes de <?php.
 if (session_status() === PHP_SESSION_NONE) {

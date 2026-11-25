@@ -76,6 +76,7 @@ $panelHomes = ['admin', 'jornalista'];
                 </span>
 
                 <form action="<?= url('logout') ?>" method="POST">
+                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                     <button type="submit" class="btn btn--on-dark btn--sm">Terminar sessão</button>
                 </form>
             </div>

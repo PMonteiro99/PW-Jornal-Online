@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../models/ArticleManager.php';
 require_once __DIR__ . '/../models/CategoryManager.php';
 require_once __DIR__ . '/../models/UserManager.php';
+require_once __DIR__ . '/../../core/ImageUploader.php';
 
 class AdminController extends Controller
 {
@@ -252,6 +253,7 @@ class AdminController extends Controller
             if ($article === null) {
                 $this->flash('error', 'A notícia já não existe.');
             } elseif ($articleManager->deleteArticle($id)) {
+                ImageUploader::deleteIfUnused($article->getImage(), $articleManager);
                 $this->flash('success', 'A notícia «' . $article->getTitle() . '» foi eliminada.');
             } else {
                 $this->flash('error', 'Não foi possível eliminar a notícia.');

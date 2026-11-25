@@ -129,7 +129,7 @@ $dataHoje = $diasSemana[(int) date('w')] . ', ' . format_date(date('Y-m-d'));
                         <label for="pesquisa-q" class="visually-hidden">Pesquisar notícias</label>
 
                         <input type="search" class="site-search__input" id="pesquisa-q" name="q"
-                               value="<?= e($_GET['q'] ?? '') ?>"
+                               value="<?= e(is_string($_GET['q'] ?? null) ? $_GET['q'] : '') ?>"
                                placeholder="Pesquisar notícias" maxlength="100" required>
                         <button class="site-search__button" type="submit">
                             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">

@@ -124,14 +124,34 @@ function published_only(array $artigos): array
 // Deve ficar dentro de um contentor ".ratio ratio-16x9" ou de uma coluna com altura definida.
 function article_image(Article $artigo, string $classe = ''): string
 {
-    if ($artigo->getImage()) {
+    if (article_image_exists($artigo->getImage())) {
         return '<img src="' . e(image_url($artigo->getImage())) . '"'
              . ' alt="' . e($artigo->getTitle()) . '"'
-             . ' class="w-100 h-100 object-fit-cover ' . e($classe) . '" loading="lazy">';
+             . ' class="w-100 h-100 object-fit-cover ' . e($classe) . '" loading="lazy" data-fallback>';
     }
 
     return '<div class="img-placeholder d-flex align-items-center justify-content-center w-100 h-100 ' . e($classe) . '"'
          . ' role="img" aria-label="Sem imagem"><span>Jornal Online</span></div>';
+}
+
+// Indica se a imagem pode ser mostrada. A BD é partilhada (Aiven), mas os uploads ficam
+// no disco de cada máquina: um caminho local cujo ficheiro não existe aqui daria uma imagem partida.
+// URLs externos não se podem verificar aqui; se falharem, o script.js troca-os pelo bloco alternativo.
+function article_image_exists(?string $imagem): bool
+{
+    if ($imagem === null || $imagem === '') {
+        return false;
+    }
+
+    if (preg_match('#^https?://#i', $imagem)) {
+        return true;
+    }
+
+    $publico = realpath(__DIR__ . '/../../public');
+    $ficheiro = realpath($publico . '/' . ltrim($imagem, '/'));
+
+    // Só ficheiros dentro de public/ (impede caminhos com "../")
+    return $ficheiro !== false && is_file($ficheiro) && strpos($ficheiro, $publico . DIRECTORY_SEPARATOR) === 0;
 }
 
 // Divide uma lista em páginas (usa o parâmetro ?page=N do URL)

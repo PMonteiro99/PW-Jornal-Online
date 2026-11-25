@@ -1959,3 +1959,14 @@ body.has-dialog {
     margin-bottom: 0.5rem;
     border-radius: 4px;
 }
+
+/* Pré-visualização sem imagem (ficheiro em falta ou que não carregou) */
+.form-preview.img-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+    aspect-ratio: 3 / 2;
+}

@@ -219,3 +219,31 @@
         fecharDialogo();
     });
 })();
+
+// Imagens das notícias (data-fallback, geradas por article_image()): se não carregarem
+// (ex.: URL externo indisponível), são trocadas pelo mesmo bloco "Jornal Online" usado sem imagem.
+(function () {
+    function substituir(img) {
+        var bloco = document.createElement('div');
+        // Mantém as classes da imagem (w-100 h-100, form-preview...), para o bloco ocupar o mesmo espaço
+        bloco.className = 'img-placeholder d-flex align-items-center justify-content-center ' + img.className;
+        bloco.setAttribute('role', 'img');
+        bloco.setAttribute('aria-label', 'Imagem indisponível');
+        bloco.appendChild(document.createElement('span')).textContent = 'Jornal Online';
+        img.replaceWith(bloco);
+    }
+
+    // O evento "error" não sobe na árvore: escuta-se na fase de captura.
+    document.addEventListener('error', function (e) {
+        if (e.target.tagName === 'IMG' && e.target.hasAttribute('data-fallback')) {
+            substituir(e.target);
+        }
+    }, true);
+
+    // Imagens que já falharam antes de este script carregar
+    document.querySelectorAll('img[data-fallback]').forEach(function (img) {
+        if (img.complete && img.naturalWidth === 0) {
+            substituir(img);
+        }
+    });
+})();
