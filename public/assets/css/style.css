@@ -1958,6 +1958,13 @@ body.has-dialog {
     max-width: 100%;
     margin-bottom: 0.5rem;
     border-radius: 4px;
+    max-height: 240px;
+    object-fit: cover;
+}
+
+/* Enquanto não há imagem escolhida, a pré-visualização fica escondida */
+.form-preview[hidden] {
+    display: none;
 }
 
 /* Pré-visualização sem imagem (ficheiro em falta ou que não carregou) */
@@ -1969,4 +1976,15 @@ body.has-dialog {
     max-width: 360px;
     height: auto;
     aspect-ratio: 3 / 2;
+    max-height: none;
+}
+
+/* Miniatura da imagem na lista das minhas notícias */
+.data-table__thumb {
+    display: block;
+    width: 72px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 3px;
+    margin-bottom: 0.4rem;
 }

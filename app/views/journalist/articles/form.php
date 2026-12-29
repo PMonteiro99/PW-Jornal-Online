@@ -139,10 +139,13 @@ $action = $isEdit ? 'jornalista/noticias/editar' : 'jornalista/noticias/criar';
                 <label for="image" class="form-label">Imagem <span class="muted">(opcional)</span></label>
 
                 <?php if (article_image_exists($old['image'] ?? null)): ?>
-                    <img src="<?= e(image_url($old['image'])) ?>" alt="Imagem atual da notícia" class="form-preview" data-fallback>
-                <?php elseif (!empty($old['image'])): ?>
-                    <!-- O ficheiro não existe neste servidor (ex.: carregado noutra máquina) -->
-                    <div class="img-placeholder form-preview" role="img" aria-label="Imagem atual indisponível"><span>Imagem indisponível</span></div>
+                    <img src="<?= e(image_url($old['image'])) ?>" alt="Imagem atual da notícia" class="form-preview" id="image-preview" data-atual="<?= e(image_url($old['image'])) ?>" data-fallback>
+                <?php else: ?>
+                    <?php if (!empty($old['image'])): ?>
+                        <!-- O ficheiro não existe neste servidor (ex.: carregado noutra máquina) -->
+                        <div class="img-placeholder form-preview" role="img" aria-label="Imagem atual indisponível"><span>Imagem indisponível</span></div>
+                    <?php endif; ?>
+                    <img src="" alt="Pré-visualização da imagem escolhida" class="form-preview" id="image-preview" hidden>
                 <?php endif; ?>
 
                 <input type="file" id="image" name="image" class="form-input"
@@ -158,6 +161,28 @@ $action = $isEdit ? 'jornalista/noticias/editar' : 'jornalista/noticias/criar';
                     </p>
                 <?php endif; ?>
             </div>
+
+                        <script>
+                // Mostra no formulário a imagem escolhida, antes de submeter.
+                (function () {
+                    var campo = document.getElementById('image');
+                    var previa = document.getElementById('image-preview');
+                    if (!campo || !previa) return;
+                    var atual = previa.getAttribute('data-atual') || '';
+                    campo.addEventListener('change', function () {
+                        var f = campo.files && campo.files[0];
+                        if (f && f.type.indexOf('image/') === 0) {
+                            previa.src = URL.createObjectURL(f);
+                            previa.hidden = false;
+                        } else if (atual) {
+                            previa.src = atual;
+                        } else {
+                            previa.removeAttribute('src');
+                            previa.hidden = true;
+                        }
+                    });
+                })();
+            </script>
 
             <ol class="compose__steps" aria-label="Percurso da notícia">
                 <li class="is-current">Submissão</li>
