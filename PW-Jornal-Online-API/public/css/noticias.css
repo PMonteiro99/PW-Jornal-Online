@@ -1,0 +1,100 @@
+:root {
+    --cor-principal: #14263d;
+    --cor-secundaria: #1f3b5b;
+    --cor-fundo: #f5f6f8;
+    --cor-texto: #16181d;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-family: system-ui, 'Segoe UI', Arial, sans-serif;
+}
+
+header {
+    background-color: var(--cor-principal) !important;
+}
+
+header h2 {
+    font-family: Georgia, serif;
+    font-weight: 600;
+}
+
+main h1 {
+    font-family: Georgia, serif;
+    font-weight: 600;
+    color: var(--cor-principal);
+}
+
+.card {
+    border: 1px solid #e0e3e8;
+    border-radius: 8px;
+}
+
+.card-header {
+    background-color: var(--cor-principal) !important;
+}
+
+.card-header h5 {
+    font-weight: 600;
+}
+
+.table {
+    vertical-align: middle;
+}
+
+.table thead th {
+    white-space: nowrap;
+}
+
+.table tbody td {
+    max-width: 220px;
+    overflow-wrap: anywhere;
+}
+
+.form-label {
+    font-weight: 600;
+}
+
+.form-control {
+    border-radius: 5px;
+}
+
+.form-control:focus {
+    border-color: var(--cor-secundaria);
+    box-shadow: 0 0 0 0.2rem rgba(31, 59, 91, 0.15);
+}
+
+.btn-primary {
+    background-color: var(--cor-principal);
+    border-color: var(--cor-principal);
+}
+
+.btn-primary:hover {
+    background-color: var(--cor-secundaria);
+    border-color: var(--cor-secundaria);
+}
+
+.btn-warning {
+    color: #16181d;
+}
+
+#mensagem {
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    main {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .card-body {
+        padding: 12px;
+    }
+}

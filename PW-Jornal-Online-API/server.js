@@ -6,16 +6,17 @@ const swaggerUi = require('swagger-ui-express');
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-// CORS: outras origens (além deste servidor) que podem usar a API no browser
+// CORS
 const corsOptions = {
-  origin: ['http://localhost', 'http://127.0.0.1:5500'] // Apache (XAMPP) e Live Server
+  origin: ['http://localhost', 'http://127.0.0.1:5500']
 };
+
 app.use(cors(corsOptions));
 
-// Lê os dados enviados em JSON e coloca-os em req.body
+// Lê os dados enviados em JSON
 app.use(express.json());
 
-// Entrega as páginas do frontend (HTML, CSS e JS)
+// Entrega as páginas do frontend
 app.use(express.static('public'));
 
 // Documentação da API (Swagger)
@@ -28,20 +29,21 @@ const swaggerOptions = {
       description: 'REST API do Trabalho Prático 2 de Programação Web'
     }
   },
-  apis: ['./app/routes/*.js'] // os comentários @swagger estão nos ficheiros de rotas
+  apis: ['./app/routes/*.js']
 };
+
 const swaggerSpec = swaggerJSDoc(swaggerOptions);
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-// Rota de entrada, apenas para teste
+// Rota de entrada
 app.get('/', (req, res) => {
   res.json({ message: 'API Jornal Online . IPVC' });
 });
 
 // Rotas de cada recurso
 require('./app/routes/user.routes.js')(app);
-// require('./app/routes/article.routes.js')(app);   // Igor
-// require('./app/routes/category.routes.js')(app);  // Keila
+require('./app/routes/article.routes.js')(app);
+// require('./app/routes/category.routes.js')(app);   // Keila
 
 app.listen(PORT, () => {
   console.log(`Servidor ativo em http://localhost:${PORT}`);
