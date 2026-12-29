@@ -1,0 +1,103 @@
+/* Estilo da página de jornalistas, com as cores do Trabalho Prático 1 */
+:root {
+  --tinta: #16181d;
+  --papel: #faf8f3;
+  --linha: #d8d2c4;
+  --texto-fraco: #5a5f6b;
+  --azul: #14263d;
+  --vermelho: #b3161c;
+  --verde: #1f6b3c;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: system-ui, 'Segoe UI', Arial, sans-serif;
+}
+
+.topo {
+  padding: 1rem 1.5rem;
+  background: var(--azul);
+  color: white;
+}
+
+.marca {
+  margin: 0;
+  font: 600 1.5rem Georgia, serif;
+}
+
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+h1 { margin: 0 0 1rem; font: 600 2.2rem Georgia, serif; }
+h2 { margin: 0 0 0.5rem; font: 600 1.4rem Georgia, serif; }
+
+.colunas {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 2rem;
+  align-items: start;
+}
+
+.colunas section { overflow-x: auto; }
+
+/* Tabela */
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.7rem 0.5rem; border-bottom: 1px solid var(--linha); text-align: left; }
+th { border-bottom: 2px solid var(--tinta); }
+td:last-child { white-space: nowrap; }
+td button + button { margin-left: 0.4rem; }
+
+/* Formulário */
+form {
+  padding: 1.25rem;
+  border: 1px solid var(--linha);
+  background: white;
+}
+
+label { display: block; margin: 0.9rem 0 0.3rem; font-weight: 600; }
+
+input {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid #8b8e96;
+  border-radius: 4px;
+  font: inherit;
+}
+
+small { color: var(--texto-fraco); }
+
+.botoes { display: flex; gap: 0.5rem; margin-top: 1.25rem; }
+
+/* Botões */
+button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--azul);
+  border-radius: 4px;
+  background: var(--azul);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover { opacity: 0.85; }
+button:focus-visible, input:focus-visible { outline: 3px solid #6b9bd1; outline-offset: 1px; }
+.secundario { background: white; color: var(--azul); }
+.perigo { border-color: var(--vermelho); background: white; color: var(--vermelho); }
+
+/* Mensagens */
+.mensagem { margin: 0 0 1rem; padding: 0.8rem 1rem; border-radius: 4px; }
+.sucesso { background: #e5f1e8; color: var(--verde); }
+.erro { background: #fbe8e6; color: #8f1015; }
+
+@media (max-width: 800px) {
+  .colunas { grid-template-columns: 1fr; }
+}

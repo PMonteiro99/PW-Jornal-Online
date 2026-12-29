@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jornalistas | Jornal Online</title>
+  <link rel="stylesheet" href="css/jornalistas.css">
+</head>
+<body>
+  <header class="topo">
+    <p class="marca">Jornal Online</p>
+  </header>
+
+  <main>
+    <h1>Jornalistas</h1>
+
+    <!-- Mensagens de sucesso ou erro devolvidas pela API -->
+    <p id="mensagem" class="mensagem" role="status" hidden></p>
+
+    <div class="colunas">
+      <section>
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Email</th>
+              <th>Registo</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="lista"></tbody>
+        </table>
+      </section>
+
+      <!-- O mesmo formulário serve para criar e para editar -->
+      <form id="formulario" novalidate>
+        <h2 id="titulo-formulario">Novo jornalista</h2>
+
+        <label for="name">Nome</label>
+        <input type="text" id="name" maxlength="100">
+
+        <label for="email">Email</label>
+        <input type="email" id="email" maxlength="150">
+
+        <label for="password">Palavra-passe</label>
+        <input type="password" id="password" maxlength="72" autocomplete="new-password">
+        <small id="ajuda-password">Mínimo de 8 caracteres.</small>
+
+        <div class="botoes">
+          <button type="submit">Guardar</button>
+          <button type="button" id="cancelar" class="secundario" hidden>Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script src="js/jornalistas.js"></script>
+</body>
+</html>
