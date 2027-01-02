@@ -43,7 +43,8 @@ app.get('/', (req, res) => {
 // Rotas de cada recurso
 require('./app/routes/user.routes.js')(app);
 require('./app/routes/article.routes.js')(app);
-// require('./app/routes/category.routes.js')(app);   // Keila
+
+require('./app/routes/category.routes.js')(app);    // Rota para categorias
 
 app.listen(PORT, () => {
   console.log(`Servidor ativo em http://localhost:${PORT}`);
