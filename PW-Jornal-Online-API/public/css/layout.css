@@ -1,0 +1,94 @@
+/* Aspeto comum a todas as páginas (usado em conjunto com o Bootstrap) */
+
+:root {
+    --cor-principal: #14263d;
+    --cor-secundaria: #1f3b5b;
+    --cor-fundo: #f5f6f8;
+    --cor-texto: #16181d;
+}
+
+body {
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-family: system-ui, 'Segoe UI', Arial, sans-serif;
+}
+
+/* Cabeçalho e menu */
+#topo {
+    background-color: var(--cor-principal);
+}
+
+#topo .navbar-brand {
+    font-family: Georgia, serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+#topo .nav-link {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+#topo .nav-link:hover,
+#topo .nav-link.active {
+    color: #fff;
+}
+
+#topo .nav-link.active {
+    border-bottom: 2px solid #fff;
+}
+
+/* Títulos */
+main h1 {
+    font-family: Georgia, serif;
+    font-weight: 600;
+    color: var(--cor-principal);
+}
+
+/* Cartões, tabelas e formulários */
+.card {
+    border: 1px solid #e0e3e8;
+    border-radius: 8px;
+}
+
+.card-header {
+    background-color: var(--cor-principal) !important;
+}
+
+.table {
+    vertical-align: middle;
+}
+
+.table tbody td {
+    overflow-wrap: break-word;
+}
+
+.form-label {
+    font-weight: 600;
+}
+
+.form-control:focus {
+    border-color: var(--cor-secundaria);
+    box-shadow: 0 0 0 0.2rem rgba(31, 59, 91, 0.15);
+}
+
+.btn-primary {
+    background-color: var(--cor-principal);
+    border-color: var(--cor-principal);
+}
+
+.btn-primary:hover {
+    background-color: var(--cor-secundaria);
+    border-color: var(--cor-secundaria);
+}
+
+/* Mensagens de sucesso ou de erro */
+#mensagem {
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    main {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}

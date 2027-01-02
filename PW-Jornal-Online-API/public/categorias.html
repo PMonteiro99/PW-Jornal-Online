@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Categorias | Jornal Online</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+          crossorigin="anonymous">
+    <link rel="stylesheet" href="css/layout.css">
+</head>
+
+<body>
+
+    <header id="topo"></header>
+
+    <main class="container py-4">
+
+        <h1 class="mb-4">Gestão de Categorias</h1>
+
+        <div id="mensagem" class="alert" role="status" hidden></div>
+
+        <div class="row g-4">
+
+            <div class="col-lg-8">
+
+                <div class="card shadow-sm">
+                    <div class="card-header text-white d-flex justify-content-between align-items-center">
+                        <span>Lista de Categorias</span>
+                        <span id="total" class="badge text-bg-light"></span>
+                    </div>
+
+                    <div class="card-body">
+
+                        <form id="formulario-pesquisa" class="row g-2 mb-3">
+                            <div class="col-sm-8">
+                                <label for="pesquisa" class="visually-hidden">Pesquisar por nome</label>
+                                <input type="search" id="pesquisa" class="form-control"
+                                       placeholder="Pesquisar por nome">
+                            </div>
+
+                            <div class="col-sm-4">
+                                <button type="submit" class="btn btn-primary w-100">Pesquisar</button>
+                            </div>
+                        </form>
+
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nome</th>
+                                        <th>Descrição</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="lista"></tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <div class="card shadow-sm">
+                    <div class="card-header text-white">
+                        <h2 id="titulo-formulario" class="h5 mb-0">Nova Categoria</h2>
+                    </div>
+
+                    <div class="card-body">
+
+                        <!-- O mesmo formulário serve para criar e para editar -->
+                        <form id="formulario" novalidate>
+
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Nome</label>
+                                <input type="text" id="name" class="form-control" maxlength="100" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Descrição</label>
+                                <textarea id="description" class="form-control" rows="4" required></textarea>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary">Guardar Categoria</button>
+                                <button type="button" id="cancelar" class="btn btn-secondary" hidden>Cancelar</button>
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+            crossorigin="anonymous"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/categorias.js"></script>
+
+</body>
+</html>
