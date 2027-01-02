@@ -13,29 +13,6 @@ body {
     font-family: system-ui, 'Segoe UI', Arial, sans-serif;
 }
 
-/* Cabeçalho e menu */
-#topo {
-    background-color: var(--cor-principal);
-}
-
-#topo .navbar-brand {
-    font-family: Georgia, serif;
-    font-size: 1.4rem;
-    font-weight: 600;
-}
-
-#topo .nav-link {
-    color: rgba(255, 255, 255, 0.75);
-}
-
-#topo .nav-link:hover,
-#topo .nav-link.active {
-    color: #fff;
-}
-
-#topo .nav-link.active {
-    border-bottom: 2px solid #fff;
-}
 
 /* Títulos */
 main h1 {

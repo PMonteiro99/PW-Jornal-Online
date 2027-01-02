@@ -1,0 +1,85 @@
+/* Menu comum a todas as páginas. Não depende do Bootstrap. */
+
+#topo {
+    background-color: #14263d;
+    color: #fff;
+}
+
+.menu-conteudo {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0.9rem 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.menu-marca {
+    font: 600 1.4rem Georgia, serif;
+    color: #fff;
+    text-decoration: none;
+}
+
+.menu-botao {
+    display: none;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 6px;
+    background: transparent;
+    color: #fff;
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.menu-lista {
+    display: flex;
+    gap: 1.2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.menu-ligacao {
+    display: block;
+    padding: 0.3rem 0;
+    color: rgba(255, 255, 255, 0.75);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+}
+
+.menu-ligacao:hover,
+.menu-ligacao.ativa {
+    color: #fff;
+}
+
+.menu-ligacao.ativa {
+    border-bottom-color: #fff;
+}
+
+/* Em ecrãs grandes, a largura acompanha a dos contentores do Bootstrap */
+@media (min-width: 1400px) {
+    .menu-conteudo {
+        max-width: 1320px;
+    }
+}
+
+/* Telemóvel: o menu fica escondido atrás do botão */
+@media (max-width: 720px) {
+    .menu-botao {
+        display: block;
+    }
+
+    .menu-lista {
+        display: none;
+        flex-direction: column;
+        gap: 0;
+        width: 100%;
+    }
+
+    .menu-lista.aberta {
+        display: flex;
+    }
+}
